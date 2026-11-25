@@ -279,4 +279,53 @@ describe('NewsDashboardComponent', () => {
       ).toHaveBeenCalled();
     })
   );
+
+it(
+  'não deve excluir a notícia quando o usuário cancelar a confirmação',
+  fakeAsync(() => {
+    dialogMock.open.and.returnValue({
+      afterClosed: () => of(false)
+    });
+
+    const news = createNews(
+      'news/news-123/imagem.webp'
+    );
+
+    component.deleteNews(news);
+
+    flushMicrotasks();
+
+    expect(dialogMock.open).toHaveBeenCalled();
+
+    expect(
+      firestoreNewsServiceMock.deleteNews
+    ).not.toHaveBeenCalled();
+
+    expect(
+      imageStorageMock.deleteImage
+    ).not.toHaveBeenCalled();
+  })
+);
+
+it(
+  'não deve abrir confirmação nem excluir notícia sem identificador',
+  () => {
+    const news = {
+      ...createNews('news/news-123/imagem.webp'),
+      id: undefined
+    };
+
+    component.deleteNews(news);
+
+    expect(dialogMock.open).not.toHaveBeenCalled();
+
+    expect(
+      firestoreNewsServiceMock.deleteNews
+    ).not.toHaveBeenCalled();
+
+    expect(
+      imageStorageMock.deleteImage
+    ).not.toHaveBeenCalled();
+  }
+ );
 });
