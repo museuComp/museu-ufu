@@ -1,0 +1,60 @@
+/* Mantém o botão acima do conteúdo, mas abaixo do carregamento e dos alertas globais. */
+.suggestion-button {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background-color: #1351b4;
+  color: #ffffff;
+  font-size: 1.5rem;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+  cursor: pointer;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+
+  &:hover {
+    background-color: #0c326f;
+    transform: scale(1.05);
+  }
+
+  /* Contorno visível para quem navega pelo teclado. */
+  &:focus-visible {
+    outline: 3px solid #c2850c;
+    outline-offset: 3px;
+  }
+}
+
+/* Botão menor e mais próximo da borda em telas pequenas. */
+@media (max-width: 767.98px) {
+  .suggestion-button {
+    right: 16px;
+    bottom: 16px;
+    width: 48px;
+    height: 48px;
+    font-size: 1.25rem;
+  }
+}
+
+/* Cores do modo de alto contraste. */
+:host-context(.high-contrast) .suggestion-button {
+  border: 2px solid #ffffff;
+  background-color: #000000;
+  color: #ffff00;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .suggestion-button {
+    transition: none;
+
+    &:hover {
+      transform: none;
+    }
+  }
+}

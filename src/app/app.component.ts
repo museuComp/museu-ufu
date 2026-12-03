@@ -13,6 +13,7 @@ import {AuthService } from './core/auth/services/auth.service';
 import {BreakpointObserver, Breakpoints} from '@angular/cdk/layout';
 import {CheckUpdateService} from './core/update/check-update.service';
 import { PerfisNavComponent } from "./perfis-nav/perfis-nav.component";
+import { SuggestionButtonComponent } from './shared/components/suggestion-button/suggestion-button.component';
 import { TranslocoService } from '@jsverse/transloco';
 
 declare let gtag: Function;
@@ -29,7 +30,8 @@ declare let gtag: Function;
     AlertComponent,
     LoadingComponent,
     NgClass,
-    PerfisNavComponent
+    PerfisNavComponent,
+    SuggestionButtonComponent
 ],
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.css'],
