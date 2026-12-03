@@ -1,6 +1,7 @@
 /* Mesmas cores e medidas do formulário de doações, para manter a identidade visual. */
 :host {
   --form-primary-color: #0c326f;
+  --form-hover-color: #135fd1;
   --form-label-color: #555555;
   --form-background-color: #ffffff;
   --form-border-radius: 8px;
@@ -106,12 +107,50 @@ button i {
   display: flex;
   justify-content: center;
   margin-top: 16px;
+}
 
-  button {
-    min-width: 220px;
-    padding: 24px 32px;
-    font-size: 1.1rem;
+/* Botão de envio no mesmo estilo do formulário de doações. */
+.form-actions button[type="submit"] {
+  width: 100%;
+  max-width: 400px;
+  padding: 24px 40px !important;
+  border-radius: var(--form-border-radius) !important;
+  background-color: var(--form-primary-color) !important;
+  color: #ffffff !important;
+  font-size: 1.1rem !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.5px;
+  transition: all 0.2s ease-in-out !important;
+
+  &:hover:not([disabled]) {
+    background-color: var(--form-hover-color) !important;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px rgba(12, 50, 111, 0.2);
   }
+
+  &:disabled {
+    background-color: #cccccc !important;
+    color: #666666 !important;
+  }
+}
+
+/* Destaca o campo em foco com o azul do portal, apenas dentro deste componente. */
+:host ::ng-deep .mat-mdc-form-field.mat-focused {
+  .mdc-notched-outline__leading,
+  .mdc-notched-outline__notch,
+  .mdc-notched-outline__trailing {
+    border-width: 2px !important;
+    border-color: var(--form-primary-color) !important;
+  }
+
+  .mdc-floating-label,
+  .mat-mdc-select-arrow {
+    color: var(--form-primary-color) !important;
+  }
+}
+
+:host ::ng-deep .mat-mdc-form-field .mdc-text-field__input {
+  padding-left: 10px !important;
 }
 
 /* Mensagens de sucesso e de falha do envio. */
@@ -134,6 +173,50 @@ button i {
     border: 1px solid #f5c6cb;
     background-color: #fdecea;
     color: #b71c1c;
+  }
+}
+
+/* Cores do modo de alto contraste, seguindo o formulário de doações. */
+:host-context(.high-contrast) {
+  .suggestions-container {
+    border: 2px solid #ffc107;
+    background-color: #000000;
+    box-shadow: none;
+
+    h1 {
+      color: #ffc107;
+    }
+  }
+
+  .form-description,
+  .image-label,
+  .image-hint {
+    color: #ffffff;
+  }
+
+  .form-actions button[type="submit"] {
+    border: 2px solid #ffc107 !important;
+    background-color: #000000 !important;
+    color: #ffc107 !important;
+  }
+}
+
+:host-context(.high-contrast) ::ng-deep .mat-mdc-form-field {
+  .mdc-notched-outline__leading,
+  .mdc-notched-outline__notch,
+  .mdc-notched-outline__trailing {
+    border-color: #ffc107 !important;
+  }
+
+  .mdc-floating-label,
+  .mdc-text-field__input,
+  .mat-mdc-select-value {
+    color: #ffffff !important;
+  }
+
+  /* Uma regra global deixa o placeholder sempre visível; aqui ele só aparece com o campo em foco. */
+  &:not(.mat-focused) .mdc-text-field__input::placeholder {
+    color: transparent !important;
   }
 }
 
