@@ -1351,3 +1351,30 @@ body:not(.high-contrast) .image-modal-close {
 .high-contrast .mat-mdc-dialog-container * {
   color: #fff !important;
 }
+
+/*
+ * Lista de opções do select de páginas no formulário de sugestões.
+ * O painel abre numa camada fora do componente e o projeto não carrega tema do Material,
+ * então o fundo e a sombra são definidos aqui. O alto contraste usa as regras globais acima.
+ */
+body:not(.high-contrast) .suggestions-select-panel {
+  background-color: #ffffff !important;
+  border: 1px solid #e9ecef;
+  border-radius: 8px !important;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.15) !important;
+}
+
+body:not(.high-contrast) .suggestions-select-panel .mat-mdc-option {
+  color: #222222;
+}
+
+body:not(.high-contrast) .suggestions-select-panel .mat-mdc-option:hover:not(.mat-mdc-option-disabled),
+body:not(.high-contrast) .suggestions-select-panel .mat-mdc-option.mat-mdc-option-active {
+  background-color: #e9ecef;
+}
+
+body:not(.high-contrast) .suggestions-select-panel .mat-mdc-option.mdc-list-item--selected {
+  background-color: #dbe8fb;
+  color: #0c326f;
+  font-weight: 600;
+}

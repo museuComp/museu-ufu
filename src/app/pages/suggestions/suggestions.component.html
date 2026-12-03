@@ -33,7 +33,7 @@
       <!-- A página chega pré-selecionada quando o visitante usa o botão de sugestão. -->
       <mat-form-field appearance="outline">
         <mat-label>{{ t('suggestions.page') }}</mat-label>
-        <mat-select formControlName="page" required>
+        <mat-select formControlName="page" panelClass="suggestions-select-panel" required>
           @for (page of pages; track page) {
             <mat-option [value]="page">{{ t(pageLabels[page]) }}</mat-option>
           }
