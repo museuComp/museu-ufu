@@ -1,13 +1,14 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, inject, signal, viewChild } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, DestroyRef, effect, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
-import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
+import { AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
+import { MatAutocompleteModule } from '@angular/material/autocomplete';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
-import { MatSelectModule } from '@angular/material/select';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { ActivatedRoute } from '@angular/router';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
+import { map } from 'rxjs';
 import {
   SUGGESTION_LIMITS,
   SUGGESTION_PAGE_LABELS,
@@ -23,6 +24,16 @@ type SubmitStatus = 'idle' | 'submitting' | 'success' | 'error';
 /** Erro de validação da imagem anexada, traduzido pela chave suggestions.<erro>. */
 type ImageError = 'imageType' | 'imageSize' | null;
 
+/** Aceita apenas páginas escolhidas na lista, e não um texto qualquer digitado no campo. */
+function suggestionPageValidator(control: AbstractControl): ValidationErrors | null {
+  return isSuggestionPage(control.value) ? null : { invalidPage: true };
+}
+
+/** Remove acentos e maiúsculas para o filtro encontrar "noticias" em "Notícias". */
+function normalize(text: string): string {
+  return text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+}
+
 /**
  * Componente SuggestionsComponent exibe o formulário de sugestões de melhoria do site.
  * O visitante informa nome, e-mail, a página relacionada, o texto e uma imagem opcional.
@@ -36,7 +47,7 @@ type ImageError = 'imageType' | 'imageSize' | null;
     TranslocoDirective,
     MatFormFieldModule,
     MatInputModule,
-    MatSelectModule,
+    MatAutocompleteModule,
     MatButtonModule,
     MatSnackBarModule,
   ],
@@ -53,8 +64,6 @@ export class SuggestionsComponent {
   private readonly fileInput = viewChild<ElementRef<HTMLInputElement>>('fileInput');
 
   readonly limits = SUGGESTION_LIMITS;
-  readonly pages = SUGGESTION_PAGES;
-  readonly pageLabels = SUGGESTION_PAGE_LABELS;
   readonly acceptedTypes = SUGGESTION_LIMITS.imageTypes.join(', ');
 
   readonly status = signal<SubmitStatus>('idle');
@@ -66,7 +75,7 @@ export class SuggestionsComponent {
   readonly form = this.fb.group({
     name: ['', [Validators.required, Validators.maxLength(SUGGESTION_LIMITS.nameMax)]],
     email: ['', [Validators.required, Validators.email]],
-    page: ['general' as SuggestionPage, Validators.required],
+    page: ['general' as SuggestionPage | string, [Validators.required, suggestionPageValidator]],
     message: ['', [
       Validators.required,
       Validators.minLength(SUGGESTION_LIMITS.messageMin),
@@ -77,6 +86,33 @@ export class SuggestionsComponent {
   /** Quantidade de caracteres digitados, exibida no contador da sugestão. */
   readonly messageLength = toSignal(this.form.controls.message.valueChanges, { initialValue: '' });
 
+  /** Páginas com o nome traduzido no idioma atual, na ordem definida no modelo. */
+  private readonly pageOptions = toSignal(
+    this.transloco.selectTranslate<string[]>(Object.values(SUGGESTION_PAGE_LABELS)).pipe(
+      map(labels => SUGGESTION_PAGES.map((value, index) => ({ value, label: labels[index] }))),
+    ),
+    { initialValue: [] },
+  );
+
+  /** Texto do campo de página: a chave escolhida ou o que o visitante está digitando. */
+  private readonly pageQuery = toSignal(this.form.controls.page.valueChanges, {
+    initialValue: this.form.controls.page.value,
+  });
+
+  /** Indica se o campo contém uma página da lista, e não um filtro em digitação. */
+  readonly hasSelectedPage = computed(() => isSuggestionPage(this.pageQuery()));
+
+  /** Lista exibida no autocomplete; mostra tudo quando já há uma página escolhida. */
+  readonly filteredPages = computed(() => {
+    if (this.hasSelectedPage()) return this.pageOptions();
+    const term = normalize(this.pageQuery() ?? '');
+    return this.pageOptions().filter(option => normalize(option.label).includes(term));
+  });
+
+  /** Mostra no campo o nome traduzido da página, enquanto o formulário guarda a chave. */
+  readonly displayPage = (value: string | null): string =>
+    this.pageOptions().find(option => option.value === value)?.label ?? value ?? '';
+
   constructor() {
     // Libera a pré-visualização da memória quando o visitante sai da página.
     inject(DestroyRef).onDestroy(() => this.revokePreview());
@@ -85,6 +121,13 @@ export class SuggestionsComponent {
     this.route.queryParamMap.pipe(takeUntilDestroyed()).subscribe(params => {
       const page = params.get('page');
       this.form.controls.page.setValue(isSuggestionPage(page) ? page : 'general');
+    });
+
+    // Reescreve o valor quando as traduções mudam, para o campo exibir o nome no novo idioma.
+    effect(() => {
+      this.pageOptions();
+      const control = this.form.controls.page;
+      if (isSuggestionPage(control.value)) control.setValue(control.value, { emitEvent: false });
     });
   }
 
@@ -127,7 +170,9 @@ export class SuggestionsComponent {
 
     this.status.set('submitting');
     try {
-      await this.send({ ...this.form.getRawValue(), image: this.image() });
+      // O validador da página garante que o valor é uma das chaves conhecidas.
+      const values = this.form.getRawValue();
+      await this.send({ ...values, page: values.page as SuggestionPage, image: this.image() });
       this.status.set('success');
     } catch {
       this.status.set('error');

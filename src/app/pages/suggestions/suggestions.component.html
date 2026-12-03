@@ -30,14 +30,24 @@
         }
       </mat-form-field>
 
-      <!-- A página chega pré-selecionada quando o visitante usa o botão de sugestão. -->
+      <!-- A página chega pré-selecionada pelo botão de sugestão; digitar filtra a lista, que sempre abre embaixo. -->
       <mat-form-field appearance="outline">
         <mat-label>{{ t('suggestions.page') }}</mat-label>
-        <mat-select formControlName="page" panelClass="suggestions-select-panel" required>
-          @for (page of pages; track page) {
-            <mat-option [value]="page">{{ t(pageLabels[page]) }}</mat-option>
+        <input matInput formControlName="page" required
+          [matAutocomplete]="pageAutocomplete" matAutocompletePosition="below"
+          (focus)="pageInput.select()" #pageInput>
+        <i matSuffix class="fas fa-caret-down page-caret" aria-hidden="true"></i>
+        <mat-autocomplete #pageAutocomplete="matAutocomplete" class="suggestions-select-panel"
+          [displayWith]="displayPage" [autoActiveFirstOption]="!hasSelectedPage()">
+          @for (page of filteredPages(); track page.value) {
+            <mat-option [value]="page.value">{{ page.label }}</mat-option>
           }
-        </mat-select>
+        </mat-autocomplete>
+        @if (form.controls.page.hasError('required')) {
+          <mat-error>{{ t('suggestions.required') }}</mat-error>
+        } @else if (form.controls.page.hasError('invalidPage')) {
+          <mat-error>{{ t('suggestions.invalidPage') }}</mat-error>
+        }
       </mat-form-field>
 
       <mat-form-field appearance="outline">

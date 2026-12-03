@@ -84,6 +84,7 @@
         "imagePreviewAlt": "Preview of the attached image",
         "required": "Required field.",
         "invalidEmail": "Invalid e-mail format.",
+        "invalidPage": "Choose a page from the list.",
         "minLength": "Use at least {{ min }} characters.",
         "maxLength": "Use at most {{ max }} characters.",
         "imageType": "Unsupported image format.",

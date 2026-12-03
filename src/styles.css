@@ -1353,7 +1353,7 @@ body:not(.high-contrast) .image-modal-close {
 }
 
 /*
- * Lista de opções do select de páginas no formulário de sugestões.
+ * Lista de opções do campo de páginas (mat-autocomplete) no formulário de sugestões.
  * O painel abre numa camada fora do componente e o projeto não carrega tema do Material,
  * então o fundo e a sombra são definidos aqui. O alto contraste usa as regras globais acima.
  */

@@ -149,12 +149,18 @@ button i {
   }
 }
 
-:host ::ng-deep .mat-mdc-form-field .mdc-text-field__input,
-:host ::ng-deep .mat-mdc-form-field .mat-mdc-select {
+:host ::ng-deep .mat-mdc-form-field .mdc-text-field__input {
   padding-left: 10px !important;
 }
 
-/* A lista de opções do select é estilizada em styles.css, pois abre fora do componente. */
+/* Seta do campo de página, indicando que ele abre uma lista de opções. */
+.page-caret {
+  padding: 0 12px;
+  color: var(--form-label-color);
+  pointer-events: none;
+}
+
+/* A lista de páginas é estilizada em styles.css, pois abre fora do componente. */
 
 /* Mensagens de sucesso e de falha do envio. */
 .submission-message {
@@ -192,6 +198,7 @@ button i {
   }
 
   .form-description,
+  .page-caret,
   .image-label,
   .image-hint {
     color: #ffffff;

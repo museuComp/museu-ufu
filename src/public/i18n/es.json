@@ -84,6 +84,7 @@
         "imagePreviewAlt": "Vista previa de la imagen adjunta",
         "required": "Campo obligatorio.",
         "invalidEmail": "Formato de correo electrónico no válido.",
+        "invalidPage": "Elige una página de la lista.",
         "minLength": "Usa al menos {{ min }} caracteres.",
         "maxLength": "Usa como máximo {{ max }} caracteres.",
         "imageType": "Formato de imagen no compatible.",
