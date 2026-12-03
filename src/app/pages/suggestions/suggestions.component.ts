@@ -1,16 +1,18 @@
 import { ChangeDetectionStrategy, Component, DestroyRef, ElementRef, inject, signal, viewChild } from '@angular/core';
-import { toSignal } from '@angular/core/rxjs-interop';
+import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
+import { ActivatedRoute } from '@angular/router';
 import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import {
   SUGGESTION_LIMITS,
   SUGGESTION_PAGE_LABELS,
   SUGGESTION_PAGES,
+  isSuggestionPage,
   SuggestionForm,
   SuggestionPage,
 } from '@shared/models/suggestion.model';
@@ -46,6 +48,7 @@ export class SuggestionsComponent {
   private readonly fb = inject(FormBuilder).nonNullable;
   private readonly snackBar = inject(MatSnackBar);
   private readonly transloco = inject(TranslocoService);
+  private readonly route = inject(ActivatedRoute);
   /** Campo de arquivo nativo, limpo ao remover a imagem para permitir escolher a mesma de novo. */
   private readonly fileInput = viewChild<ElementRef<HTMLInputElement>>('fileInput');
 
@@ -77,6 +80,12 @@ export class SuggestionsComponent {
   constructor() {
     // Libera a pré-visualização da memória quando o visitante sai da página.
     inject(DestroyRef).onDestroy(() => this.revokePreview());
+
+    // Seleciona a página de origem enviada pelo botão de sugestão; valores desconhecidos viram "Geral".
+    this.route.queryParamMap.pipe(takeUntilDestroyed()).subscribe(params => {
+      const page = params.get('page');
+      this.form.controls.page.setValue(isSuggestionPage(page) ? page : 'general');
+    });
   }
 
   /** Valida o arquivo escolhido e gera a pré-visualização quando ele é aceito. */
