@@ -32,7 +32,8 @@
 
         "detail": "Detail",
         "create": "Create",
-        "edit": "Edit"
+        "edit": "Edit",
+        "suggestions": "Suggestions"
     },
 
     "header": {
@@ -65,5 +66,35 @@
             "youtube": "Access our YouTube"
         },
         "info": "Access to Information"
+    },
+
+    "suggestions": {
+        "title": "Improvement suggestions",
+        "description": "Found something on the website that could be better? Let us know! Choose the page you want to talk about and describe your suggestion or question.",
+        "name": "Name",
+        "email": "E-mail",
+        "page": "Page",
+        "generalPage": "General / Other",
+        "message": "Suggestion",
+        "messagePlaceholder": "Describe what could be improved, what did not work or what your question is.",
+        "image": "Image (optional)",
+        "imageHint": "PNG, JPG or WEBP up to {{ size }} MB. A screenshot helps us understand your suggestion.",
+        "imageSelect": "Choose image",
+        "imageRemove": "Remove image",
+        "imagePreviewAlt": "Preview of the attached image",
+        "required": "Required field.",
+        "invalidEmail": "Invalid e-mail format.",
+        "minLength": "Use at least {{ min }} characters.",
+        "maxLength": "Use at most {{ max }} characters.",
+        "imageType": "Unsupported image format.",
+        "imageSize": "The image must be at most {{ size }} MB.",
+        "invalidForm": "Please fill in all required fields.",
+        "submit": "Send suggestion",
+        "submitting": "Sending...",
+        "successTitle": "Thank you!",
+        "successText": "Your suggestion was sent successfully. It will help improve the Virtual Museum.",
+        "errorText": "We could not send your suggestion right now. Please try again later.",
+        "newSuggestion": "Send another suggestion",
+        "buttonLabel": "Suggest an improvement for this page"
     }
 }
