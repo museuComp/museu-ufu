@@ -1,0 +1,153 @@
+/* Mesmas cores e medidas do formulário de doações, para manter a identidade visual. */
+:host {
+  --form-primary-color: #0c326f;
+  --form-label-color: #555555;
+  --form-background-color: #ffffff;
+  --form-border-radius: 8px;
+  display: block;
+}
+
+.suggestions-container {
+  max-width: 750px;
+  margin: 0 auto;
+  padding: 40px;
+  border: 1px solid #e9ecef;
+  border-radius: var(--form-border-radius);
+  background-color: var(--form-background-color);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+
+  h1 {
+    margin-bottom: 16px;
+    color: var(--form-primary-color);
+    font-size: 2.2rem;
+    font-weight: 700;
+    text-align: center;
+  }
+}
+
+.form-description {
+  margin-bottom: 32px;
+  color: var(--form-label-color);
+  font-size: 1.1rem;
+  line-height: 1.6;
+  text-align: center;
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+mat-form-field {
+  width: 100%;
+}
+
+/* Área do anexo: botão de seleção, pré-visualização e mensagens de ajuda e erro. */
+.image-field {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.image-label {
+  color: var(--form-label-color);
+  font-weight: 600;
+}
+
+.image-preview {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+
+  img {
+    max-width: 200px;
+    max-height: 150px;
+    border: 1px solid #e9ecef;
+    border-radius: var(--form-border-radius);
+    object-fit: contain;
+  }
+}
+
+.image-info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+}
+
+.image-name {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.image-hint,
+.image-error {
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.image-hint {
+  color: var(--form-label-color);
+}
+
+.image-error {
+  color: #d32f2f;
+}
+
+button i {
+  margin-right: 6px;
+}
+
+.form-actions {
+  display: flex;
+  justify-content: center;
+  margin-top: 16px;
+
+  button {
+    min-width: 220px;
+    padding: 24px 32px;
+    font-size: 1.1rem;
+  }
+}
+
+/* Mensagens de sucesso e de falha do envio. */
+.submission-message {
+  padding: 16px;
+  border-radius: var(--form-border-radius);
+  text-align: center;
+
+  &.success {
+    border: 1px solid #c3e6cb;
+    background-color: #e8f5e9;
+
+    h2 {
+      color: #2e7d32;
+    }
+  }
+
+  &.error {
+    margin: 0;
+    border: 1px solid #f5c6cb;
+    background-color: #fdecea;
+    color: #b71c1c;
+  }
+}
+
+/* Reduz os espaçamentos em telas pequenas. */
+@media (max-width: 767.98px) {
+  .suggestions-container {
+    padding: 24px 16px;
+
+    h1 {
+      font-size: 1.8rem;
+    }
+  }
+
+  .form-actions button {
+    width: 100%;
+  }
+}

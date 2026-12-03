@@ -159,6 +159,13 @@ const childrenRoutes: Routes = [
     loadComponent: () => import('./pages/donations/donations.component').then((m) => m.DonationsComponent)
   },
 
+  // Formulário de sugestões; a página relacionada pode chegar pelo parâmetro page da URL.
+  { path: 'suggestions',
+    title: 'suggestions',
+    data: { breadCrumb: 'suggestions' },
+    loadComponent: () => import('./pages/suggestions/suggestions.component').then((m) => m.SuggestionsComponent)
+  },
+
   { path: 'accessibility',
     title: 'accessibility',
     data: { breadCrumb: 'accessibility' },

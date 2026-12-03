@@ -1,0 +1,95 @@
+<!-- Os textos da interface vêm das traduções suggestions do idioma selecionado. -->
+<section class="suggestions-container" aria-labelledby="suggestions-title" *transloco="let t">
+  <h1 id="suggestions-title">{{ t('suggestions.title') }}</h1>
+  <p class="form-description">{{ t('suggestions.description') }}</p>
+
+  @if (status() === 'success') {
+    <!-- Mensagem anunciada aos leitores de tela assim que o envio é concluído. -->
+    <div class="submission-message success" role="status" aria-live="polite">
+      <h2>{{ t('suggestions.successTitle') }}</h2>
+      <p>{{ t('suggestions.successText') }}</p>
+      <button mat-stroked-button type="button" (click)="newSuggestion()">{{ t('suggestions.newSuggestion') }}</button>
+    </div>
+  } @else {
+    <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+      <mat-form-field appearance="outline">
+        <mat-label>{{ t('suggestions.name') }}</mat-label>
+        <input matInput formControlName="name" autocomplete="name" [maxlength]="limits.nameMax" required>
+        @if (form.controls.name.hasError('required')) {
+          <mat-error>{{ t('suggestions.required') }}</mat-error>
+        }
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>{{ t('suggestions.email') }}</mat-label>
+        <input matInput type="email" formControlName="email" autocomplete="email" required>
+        @if (form.controls.email.hasError('required')) {
+          <mat-error>{{ t('suggestions.required') }}</mat-error>
+        } @else if (form.controls.email.hasError('email')) {
+          <mat-error>{{ t('suggestions.invalidEmail') }}</mat-error>
+        }
+      </mat-form-field>
+
+      <!-- A página chega pré-selecionada quando o visitante usa o botão de sugestão. -->
+      <mat-form-field appearance="outline">
+        <mat-label>{{ t('suggestions.page') }}</mat-label>
+        <mat-select formControlName="page" required>
+          @for (page of pages; track page) {
+            <mat-option [value]="page">{{ t(pageLabels[page]) }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>{{ t('suggestions.message') }}</mat-label>
+        <textarea matInput formControlName="message" rows="6" required
+          [maxlength]="limits.messageMax" [placeholder]="t('suggestions.messagePlaceholder')"></textarea>
+        <mat-hint align="end">{{ messageLength().length }} / {{ limits.messageMax }}</mat-hint>
+        @if (form.controls.message.hasError('required')) {
+          <mat-error>{{ t('suggestions.required') }}</mat-error>
+        } @else if (form.controls.message.hasError('minlength')) {
+          <mat-error>{{ t('suggestions.minLength', { min: limits.messageMin }) }}</mat-error>
+        }
+      </mat-form-field>
+
+      <!-- O campo de arquivo fica oculto; o botão abre a seleção e é acessível pelo teclado. -->
+      <div class="image-field">
+        <span class="image-label" id="suggestion-image-label">{{ t('suggestions.image') }}</span>
+        <input #fileInput type="file" class="d-none" [accept]="acceptedTypes"
+          aria-labelledby="suggestion-image-label" (change)="onImageChange($event)">
+
+        @if (imagePreview(); as preview) {
+          <div class="image-preview">
+            <img [src]="preview" [alt]="t('suggestions.imagePreviewAlt')">
+            <div class="image-info">
+              <span class="image-name">{{ image()?.name }}</span>
+              <button mat-stroked-button type="button" (click)="removeImage()">
+                <i class="fas fa-trash" aria-hidden="true"></i> {{ t('suggestions.imageRemove') }}
+              </button>
+            </div>
+          </div>
+        } @else {
+          <button mat-stroked-button type="button" class="image-select" (click)="fileInput.click()"
+            aria-describedby="suggestion-image-hint">
+            <i class="fas fa-image" aria-hidden="true"></i> {{ t('suggestions.imageSelect') }}
+          </button>
+        }
+
+        <p class="image-hint" id="suggestion-image-hint">{{ t('suggestions.imageHint', { size: limits.imageMaxMb }) }}</p>
+        @if (imageError(); as error) {
+          <p class="image-error" role="alert">{{ t('suggestions.' + error, { size: limits.imageMaxMb }) }}</p>
+        }
+      </div>
+
+      @if (status() === 'error') {
+        <p class="submission-message error" role="alert">{{ t('suggestions.errorText') }}</p>
+      }
+
+      <div class="form-actions">
+        <button mat-raised-button color="primary" type="submit" [disabled]="status() === 'submitting'">
+          {{ status() === 'submitting' ? t('suggestions.submitting') : t('suggestions.submit') }}
+        </button>
+      </div>
+    </form>
+  }
+</section>
