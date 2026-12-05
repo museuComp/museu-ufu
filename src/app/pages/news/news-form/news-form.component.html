@@ -79,7 +79,10 @@
             <span *ngIf="mainImageFileName" class="file-name">{{mainImageFileName}}</span>
           </div>
 
-          <div *ngIf="mainImageError" class="form-error" style="color: #f44336; margin-top: 8px; font-size: 13px;">
+          <p *ngIf="isImageProcessing('main')" class="section-description">
+            Processando a imagem principal...
+          </p>
+          <div *ngIf="mainImageError" role="alert" class="form-error" style="color: #f44336; margin-top: 8px; font-size: 13px;">
             <mat-icon style="font-size: 16px; width: 16px; height: 16px; vertical-align: middle;">error</mat-icon>
             {{ mainImageError }}
           </div>
@@ -161,7 +164,14 @@
                     {{item.fileName}}
                   </span>
 
-                  <div *ngIf="item.error" class="form-error" style="color: #f44336; margin-top: 8px; font-size: 13px;">
+                  <p *ngIf="isImageProcessing(item)" class="section-description">
+                    Processando imagem...
+                  </p>
+                  <p *ngIf="!isImageProcessing(item) && !item.error && !item.content.trim()"
+                    class="section-description">
+                    Selecione uma imagem ou remova este bloco antes de salvar.
+                  </p>
+                  <div *ngIf="item.error" role="alert" class="form-error" style="color: #f44336; margin-top: 8px; font-size: 13px;">
                     <mat-icon style="font-size: 16px; width: 16px; height: 16px; vertical-align: middle;">error</mat-icon>
                     {{ item.error }}
                   </div>
@@ -193,6 +203,15 @@
           </div>
         </div>
       </div>
+      <!-- Feedback de imagens: mantém a região acessível presente no DOM. -->
+      <div role="status" aria-live="polite" aria-atomic="true">
+        <p *ngIf="isProcessingImages" class="section-description">
+          Aguarde a conclusão do processamento das imagens para salvar.
+        </p>
+        <p *ngIf="!isProcessingImages && hasImageValidationErrors" class="form-error">
+          Corrija os erros de imagem ou remova os blocos de imagem vazios.
+        </p>
+      </div>
       <!-- Feedback da persistência da notícia -->
       <div
         *ngIf="isSaving"
@@ -222,7 +241,7 @@
           type="submit"
           mat-raised-button
           color="primary"
-          [disabled]="!newsForm.valid || isSaving || saveCompleted">
+          [disabled]="!canSubmit">
 
           {{ isSaving
             ? 'Salvando...'

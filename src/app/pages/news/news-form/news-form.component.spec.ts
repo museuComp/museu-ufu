@@ -656,4 +656,315 @@ describe('NewsFormComponent - persistência de notícias', () => {
         .toHaveBeenCalledTimes(1);
     });
   });
+
+  describe('Patch 04A - processamento seguro de imagens', () => {
+    type ImageItem = NewsFormComponent['fullContent'][number];
+    const OLD_IMAGE = 'data:image/png;base64,AAAA';
+    const IMAGE_A = 'data:image/png;base64,AQID';
+    const IMAGE_B = 'data:image/png;base64,BAUG';
+    let reads: ControlledFileReader[];
+    let originalFileReader: typeof FileReader;
+
+    // Dublê independente das propriedades nativas/patches do Zone.js.
+    // O teste controla a leitura sem acessar arquivos ou o Firestore.
+    class ControlledFileReader extends EventTarget {
+      static readonly EMPTY = 0 as const;
+      static readonly LOADING = 1 as const;
+      static readonly DONE = 2 as const;
+      readonly EMPTY = ControlledFileReader.EMPTY;
+      readonly LOADING = ControlledFileReader.LOADING;
+      readonly DONE = ControlledFileReader.DONE;
+
+      readyState: FileReader['readyState'] = ControlledFileReader.EMPTY;
+      result: string | ArrayBuffer | null = null;
+      error: DOMException | null = null;
+      onload: FileReader['onload'] = null;
+      onerror: FileReader['onerror'] = null;
+      onabort: FileReader['onabort'] = null;
+      onloadend: FileReader['onloadend'] = null;
+
+      constructor() {
+        super();
+        // EventTarget não chama automaticamente as propriedades onload etc.
+        // Fazemos a ponte para os callbacks com o mesmo alvo do evento.
+        this.addEventListener('load', event => {
+          this.onload?.call(this as unknown as FileReader, event as ProgressEvent<FileReader>);
+        });
+        this.addEventListener('error', event => {
+          this.onerror?.call(this as unknown as FileReader, event as ProgressEvent<FileReader>);
+        });
+        this.addEventListener('abort', event => {
+          this.onabort?.call(this as unknown as FileReader, event as ProgressEvent<FileReader>);
+        });
+        this.addEventListener('loadend', event => {
+          this.onloadend?.call(this as unknown as FileReader, event as ProgressEvent<FileReader>);
+        });
+      }
+
+      readAsDataURL(_blob: Blob): void {
+        this.readyState = ControlledFileReader.LOADING;
+        this.result = null;
+        this.error = null;
+        reads.push(this);
+      }
+
+      abort(): void {
+        if (this.readyState !== ControlledFileReader.LOADING) return;
+        this.readyState = ControlledFileReader.DONE;
+        this.result = null;
+        this.dispatchEvent(new ProgressEvent('abort'));
+        this.dispatchEvent(new ProgressEvent('loadend'));
+      }
+    }
+
+    function finish(index: number, result: string): void {
+      const read = reads[index];
+      read.result = result;
+      read.readyState = ControlledFileReader.DONE;
+      read.dispatchEvent(new ProgressEvent('load'));
+      read.dispatchEvent(new ProgressEvent('loadend'));
+    }
+
+    function fail(index: number): void {
+      const read = reads[index];
+      read.readyState = ControlledFileReader.DONE;
+      read.result = null;
+      read.error = new DOMException('Falha simulada na leitura', 'NotReadableError');
+      read.dispatchEvent(new ProgressEvent('error'));
+      read.dispatchEvent(new ProgressEvent('loadend'));
+    }
+
+    function selection(name?: string, type = 'image/png'): Event {
+      const input = document.createElement('input');
+      input.type = 'file';
+      const transfer = new DataTransfer();
+      if (name) {
+        transfer.items.add(new File(['test'], name, { type }));
+      }
+      input.files = transfer.files;
+      // Simula o alvo do evento sem depender do template real.
+      return { target: input } as unknown as Event;
+    }
+
+    function imageItem(content = ''): ImageItem {
+      component.addContent('image');
+      const item = component.fullContent[component.fullContent.length - 1];
+      item.content = content;
+      return item;
+    }
+
+    function expectNoSave(): void {
+      expect(firestoreMock.addNews).not.toHaveBeenCalled();
+      expect(firestoreMock.updateNews).not.toHaveBeenCalled();
+      expect(routerMock.navigate).not.toHaveBeenCalled();
+    }
+
+    beforeEach(() => {
+      reads = [];
+      originalFileReader = window.FileReader;
+      window.FileReader = ControlledFileReader as unknown as typeof FileReader;
+    });
+
+    afterEach(() => {
+      // Restaura inclusive o construtor original já adaptado pelo Zone.js.
+      window.FileReader = originalFileReader;
+    });
+
+    it('T16 - deve impedir o salvamento durante a substituição da capa', async () => {
+      component.onMainImageChange(selection('nova-capa.png'));
+      expect(reads.length).toBe(1);
+      await component.onSubmit();
+      expectNoSave();
+      finish(0, IMAGE_A);
+    });
+
+    it('T17 - deve impedir o salvamento durante a leitura de imagem interna', async () => {
+      const item = imageItem();
+      component.onImageUpload(item, selection('figura.png'));
+      expect(reads.length).toBe(1);
+      await component.onSubmit();
+      expectNoSave();
+      finish(0, IMAGE_A);
+    });
+
+    it('T18 - deve aguardar todas as leituras e preservar a ordem das imagens', async () => {
+      const first = imageItem();
+      const second = imageItem();
+      component.onImageUpload(first, selection('primeira.png'));
+      component.onImageUpload(second, selection('segunda.png'));
+      finish(1, IMAGE_B);
+      await component.onSubmit();
+      expectNoSave();
+      finish(0, IMAGE_A);
+      await component.onSubmit();
+      expect(firestoreMock.addNews).toHaveBeenCalledTimes(1);
+      const payload = firestoreMock.addNews.calls.mostRecent()?.args[0];
+      expect(payload?.fullContent.map((item: { content: string }) => item.content))
+        .toEqual([IMAGE_A, IMAGE_B]);
+    });
+
+    it('T19 - deve ignorar conclusão obsoleta da imagem principal', () => {
+      component.onMainImageChange(selection('antiga.png'));
+      component.onMainImageChange(selection('recente.png'));
+      finish(1, IMAGE_B);
+      // Evento tardio simulado, inclusive se o leitor anterior foi cancelado.
+      finish(0, IMAGE_A);
+      expect(component.newsForm.get('mainImage')?.value).toBe(IMAGE_B);
+      expect(component.mainImageFileName).toBe('recente.png');
+    });
+
+    it('T20 - deve ignorar conclusão obsoleta de imagem interna', () => {
+      const item = imageItem();
+      component.onImageUpload(item, selection('antiga.png'));
+      component.onImageUpload(item, selection('recente.png'));
+      finish(1, IMAGE_B);
+      finish(0, IMAGE_A);
+      expect(item.content).toBe(IMAGE_B);
+      expect(item.fileName).toBe('recente.png');
+    });
+
+    it('T21 - não deve persistir um bloco de imagem vazio', async () => {
+      imageItem();
+      await component.onSubmit();
+      expectNoSave();
+    });
+
+    it('T22 - deve bloquear uma substituição inválida mesmo havendo imagem anterior', async () => {
+      const item = imageItem(OLD_IMAGE);
+      component.onImageUpload(item, selection('invalida.txt', 'text/plain'));
+      expect(item.error).toBeTruthy();
+      expect(item.content).toBe(OLD_IMAGE);
+      expect(reads.length).toBe(0);
+      await component.onSubmit();
+      expectNoSave();
+    });
+
+    it('T23 - deve preservar imagem interna anterior e informar falha de leitura', async () => {
+      const item = imageItem(OLD_IMAGE);
+      component.onImageUpload(item, selection('nova.png'));
+      fail(0);
+      expect(item.error).toBeTruthy();
+      expect(item.content).toBe(OLD_IMAGE);
+      await component.onSubmit();
+      expectNoSave();
+    });
+
+    it('T24 - deve preservar capa anterior e informar falha de leitura', async () => {
+      component.onMainImageChange(selection('nova.png'));
+      fail(0);
+      expect(component.mainImageError).toBeTruthy();
+      expect(component.newsForm.get('mainImage')?.value).toBe(OLD_IMAGE);
+      await component.onSubmit();
+      expectNoSave();
+    });
+
+    it('T25 - deve liberar o salvamento após remover um bloco com leitura pendente', async () => {
+      const item = imageItem();
+      component.onImageUpload(item, selection('removida.png'));
+      component.removeContent(0);
+      finish(0, IMAGE_A);
+      expect(item.content).toBe('');
+      expect(component.fullContent.length).toBe(0);
+      await component.onSubmit();
+      expect(firestoreMock.addNews).toHaveBeenCalledTimes(1);
+      const payload = firestoreMock.addNews.calls.mostRecent()?.args[0];
+      expect(payload?.fullContent).toEqual([]);
+    });
+
+    it('T26 - deve preservar erro anterior quando nenhuma nova imagem for selecionada', async () => {
+      const item = imageItem(OLD_IMAGE);
+      component.onImageUpload(item, selection('invalida.txt', 'text/plain'));
+      const error = item.error;
+      expect(error).toBeTruthy();
+      component.onImageUpload(item, selection());
+      expect(item.error).toBe(error);
+      await component.onSubmit();
+      expectNoSave();
+    });
+
+    it('T27 - deve invalidar leitura anterior se a nova seleção for inválida', async () => {
+      const item = imageItem(OLD_IMAGE);
+      component.onImageUpload(item, selection('pendente.png'));
+      component.onImageUpload(item, selection('invalida.txt', 'text/plain'));
+      finish(0, IMAGE_A);
+      expect(item.content).toBe(OLD_IMAGE);
+      expect(item.error).toBeTruthy();
+      await component.onSubmit();
+      expectNoSave();
+    });
+
+    it('T28 - deve tratar interrupção da leitura sem persistir imagem incompleta', async () => {
+      const item = imageItem(OLD_IMAGE);
+      component.onImageUpload(item, selection('interrompida.png'));
+      reads[0].abort();
+      expect(item.error).toBeTruthy();
+      expect(item.content).toBe(OLD_IMAGE);
+      await component.onSubmit();
+      expectNoSave();
+    });
+    it('T29 - deve refletir no estado de envio todas as leituras pendentes', () => {
+      const item = imageItem(OLD_IMAGE);
+      expect(component.canSubmit).toBeTrue();
+      component.onMainImageChange(selection('capa.png'));
+      component.onImageUpload(item, selection('figura.png'));
+      expect(component.isProcessingImages).toBeTrue();
+      expect(component.isImageProcessing('main')).toBeTrue();
+      expect(component.isImageProcessing(item)).toBeTrue();
+      expect(component.canSubmit).toBeFalse();
+      finish(1, IMAGE_B);
+      expect(component.isImageProcessing(item)).toBeFalse();
+      expect(component.canSubmit).toBeFalse();
+      finish(0, IMAGE_A);
+      expect(component.isProcessingImages).toBeFalse();
+      expect(component.canSubmit).toBeTrue();
+      expectNoSave();
+    });
+
+    it('T30 - deve refletir blocos vazios e erros de imagem no estado de envio', () => {
+      const item = imageItem();
+      expect(component.hasImageValidationErrors).toBeTrue();
+      expect(component.canSubmit).toBeFalse();
+      component.onImageUpload(item, selection('invalida.txt', 'text/plain'));
+      expect(component.hasImageValidationErrors).toBeTrue();
+      expect(component.canSubmit).toBeFalse();
+      component.onImageUpload(item, selection('valida.png'));
+      expect(component.canSubmit).toBeFalse();
+      finish(0, IMAGE_A);
+      expect(component.hasImageValidationErrors).toBeFalse();
+      expect(component.canSubmit).toBeTrue();
+      component.onImageUpload(item, selection('outra.txt', 'text/plain'));
+      expect(component.canSubmit).toBeFalse();
+      component.removeContent(0);
+      expect(component.canSubmit).toBeTrue();
+      expectNoSave();
+    });
+
+    it('T31 - deve cancelar leituras pendentes ao destruir o componente', () => {
+      const item = imageItem(OLD_IMAGE);
+      component.onMainImageChange(selection('capa.png'));
+      component.onImageUpload(item, selection('figura.png'));
+      component.ngOnDestroy();
+      expect(component.isProcessingImages).toBeFalse();
+      expect(reads[0].readyState).toBe(ControlledFileReader.DONE);
+      expect(reads[1].readyState).toBe(ControlledFileReader.DONE);
+      finish(0, IMAGE_A);
+      finish(1, IMAGE_B);
+      expect(component.newsForm.get('mainImage')?.value).toBe(OLD_IMAGE);
+      expect(item.content).toBe(OLD_IMAGE);
+      expectNoSave();
+    });
+
+    it('T32 - deve liberar o estado de envio apos corrigir erro da capa', () => {
+      component.onMainImageChange(selection('invalida.txt', 'text/plain'));
+      expect(component.hasImageValidationErrors).toBeTrue();
+      expect(component.canSubmit).toBeFalse();
+      component.onMainImageChange(selection('valida.png'));
+      expect(component.canSubmit).toBeFalse();
+      finish(0, IMAGE_A);
+      expect(component.mainImageError).toBeNull();
+      expect(component.hasImageValidationErrors).toBeFalse();
+      expect(component.canSubmit).toBeTrue();
+      expectNoSave();
+    });
+  });
 });
