@@ -5,7 +5,8 @@
     <h1>{{isEditMode ? 'Editar' : 'Criar'}} Notícia</h1>
 
     <form [formGroup]="newsForm" (ngSubmit)="onSubmit()" class="news-form">
-      <div class="form-section">
+      <div class="form-section"
+           [attr.inert]="isSaving || saveCompleted ? '' : null">
         <h2>Resumo da Notícia</h2>
         <p class="section-description">
           Estas informações serão exibidas na lista de notícias e no card de destaque.
@@ -85,7 +86,8 @@
         </div>
       </div>
 
-      <div class="form-section">
+      <div class="form-section"
+           [attr.inert]="isSaving || saveCompleted ? '' : null">
         <h2>Conteúdo Completo da Notícia</h2>
         <p class="section-description">
           Adicione o conteúdo completo da notícia que será exibido na página detalhada.
@@ -191,11 +193,42 @@
           </div>
         </div>
       </div>
-
+      <!-- Feedback da persistência da notícia -->
+      <div
+        *ngIf="isSaving"
+        class="section-description"
+        role="status"
+        aria-live="polite"
+        style="margin-top: 16px;">
+        Salvando notícia. Aguarde a confirmação...
+      </div>
+      <div
+        *ngIf="saveError"
+        class="form-error"
+        role="alert"
+        style="color: #b71c1c; margin-top: 16px; font-size: 14px;">
+        {{ saveError }}
+      </div>
       <div class="form-actions">
-        <button type="button" mat-button (click)="cancel()">Cancelar</button>
-        <button type="submit" mat-raised-button color="primary" [disabled]="!newsForm.valid">
-          {{isEditMode ? 'Salvar' : 'Criar'}} Notícia
+        <button
+          type="button"
+          mat-button
+          (click)="cancel()"
+          [disabled]="isSaving">
+          {{ saveCompleted ? 'Voltar ao painel' : 'Cancelar' }}
+        </button>
+
+        <button
+          type="submit"
+          mat-raised-button
+          color="primary"
+          [disabled]="!newsForm.valid || isSaving || saveCompleted">
+
+          {{ isSaving
+            ? 'Salvando...'
+            : saveCompleted
+              ? 'Notícia salva'
+              : (isEditMode ? 'Salvar Notícia' : 'Criar Notícia') }}
         </button>
       </div>
     </form>

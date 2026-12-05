@@ -46,6 +46,10 @@ export class NewsFormComponent implements OnInit {
   newsId: string | null = null;
   fullContent: ContentItem[] = [];
   mainImageFileName: string | null = null;
+  // Controle do fluxo de persistência da notícia.
+  isSaving = false;
+  saveCompleted = false;
+  saveError: string | null = null;
   
   // Variáveis para validação de imagem
   readonly MAX_IMAGE_SIZE = 1 * 1024 * 1024; // 1MB em bytes
@@ -109,10 +113,31 @@ export class NewsFormComponent implements OnInit {
     }
   }
 
-  onSubmit(): void {
-    if (this.newsForm.valid) {
-      const formValue = this.newsForm.value;
+  async onSubmit(): Promise<void> {
+    // Impede envios simultâneos ou repetição de uma gravação concluída.
+    if (this.isSaving || this.saveCompleted) {
+      return;
+    }
 
+    this.saveError = null;
+
+    if (this.newsForm.invalid) {
+      this.newsForm.markAllAsTouched();
+      return;
+    }
+
+    // Uma edição sem identificador não deve criar outra notícia.
+    if (this.isEditMode && !this.newsId) {
+      this.saveError =
+        'Não foi possível identificar a notícia para atualização.';
+      return;
+    }
+
+    this.isSaving = true;
+
+    const formValue = this.newsForm.value;
+
+    try {
       const newsData: NewsPost = {
         summary: {
           title: formValue.summaryTitle,
@@ -129,25 +154,50 @@ export class NewsFormComponent implements OnInit {
         }))
       };
 
+      // Aguarda a confirmação da persistência.
       if (this.isEditMode && this.newsId) {
-        this.firestoreNewsService
-          .updateNews(this.newsId, newsData)
-          .then(() =>
-            this.router.navigate([this.nav.route('dashboard')])
-          )
-          .catch(error =>
-            console.error('Erro ao atualizar notícia:', error)
-          );
+        await this.firestoreNewsService.updateNews(
+          this.newsId,
+          newsData
+        );
       } else {
-        this.firestoreNewsService
-          .addNews(newsData)
-          .then(() =>
-            this.router.navigate([this.nav.route('dashboard')])
-          )
-          .catch(error =>
-            console.error('Erro ao criar notícia:', error)
-          );
+        await this.firestoreNewsService.addNews(newsData);
       }
+
+      this.saveCompleted = true;
+
+      // A navegação é tratada separadamente da gravação.
+      try {
+        const navigated = await this.router.navigate([
+          this.nav.route('dashboard')
+        ]);
+
+        if (navigated === false) {
+          this.saveError =
+            'A notícia foi salva, mas não foi possível retornar ao painel.';
+        }
+      } catch (error) {
+        console.error('Erro ao retornar ao painel:', error);
+
+        this.saveError =
+          'A notícia foi salva, mas não foi possível retornar ao painel.';
+      }
+
+    } catch (error) {
+      console.error(
+        this.isEditMode
+          ? 'Erro ao atualizar notícia:'
+          : 'Erro ao criar notícia:',
+        error
+      );
+
+      this.saveError =
+        'Não foi possível confirmar o salvamento da notícia. ' +
+        'Seu conteúdo permanece no formulário. ' +
+        'Verifique a situação antes de tentar novamente.';
+
+    } finally {
+      this.isSaving = false;
     }
   }
 
@@ -241,6 +291,10 @@ export class NewsFormComponent implements OnInit {
   }
 
   cancel(): void {
+    if (this.isSaving) {
+      return;
+    }
+
     this.router.navigate([this.nav.route('dashboard')]);
   }
 }
