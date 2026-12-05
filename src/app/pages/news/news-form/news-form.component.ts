@@ -110,37 +110,46 @@ export class NewsFormComponent implements OnInit {
   }
 
   onSubmit(): void {
-  if (this.newsForm.valid) {
-    const formValue = this.newsForm.value;
-    const newsData: NewsPost = { 
-      summary: {
-        title: formValue.summaryTitle,
-        description: formValue.summaryDescription,
-        category: formValue.category,
-        mainImage: formValue.mainImage,
-        writer: formValue.writer,
-      },
-      fullContent: this.fullContent.map(item => ({ 
-        type: item.type,
-        content: item.content, 
-        imageSource: item.imageSource || '',
-        imageSourceLink: item.imageSourceLink || ''
-      }))
-    };
+    if (this.newsForm.valid) {
+      const formValue = this.newsForm.value;
 
-    if (this.isEditMode && this.newsId) { 
-      this.firestoreNewsService.updateNews(this.newsId, newsData)
-        .then(() => this.router.navigate([this.nav.route('dashboard')]))
-        .catch(error => console.error('Erro ao atualizar notícia:', error));
-    } else {
-      this.firestoreNewsService.addNews(newsData)
-        .then(() => this.router.navigate([this.nav.route('dashboard')]))
-        .catch(error => console.error('Erro ao criar notícia:', error));
+      const newsData: NewsPost = {
+        summary: {
+          title: formValue.summaryTitle,
+          description: formValue.summaryDescription,
+          category: formValue.category,
+          mainImage: formValue.mainImage,
+          writer: formValue.writer,
+        },
+        fullContent: this.fullContent.map(item => ({
+          type: item.type,
+          content: item.content,
+          imageSource: item.imageSource || '',
+          imageSourceLink: item.imageSourceLink || ''
+        }))
+      };
+
+      if (this.isEditMode && this.newsId) {
+        this.firestoreNewsService
+          .updateNews(this.newsId, newsData)
+          .then(() =>
+            this.router.navigate([this.nav.route('dashboard')])
+          )
+          .catch(error =>
+            console.error('Erro ao atualizar notícia:', error)
+          );
+      } else {
+        this.firestoreNewsService
+          .addNews(newsData)
+          .then(() =>
+            this.router.navigate([this.nav.route('dashboard')])
+          )
+          .catch(error =>
+            console.error('Erro ao criar notícia:', error)
+          );
+      }
     }
-
-    this.router.navigate([this.nav.route('dashboard')]);
   }
-}
 
   onMainImageChange(event: Event): void {
     const input = event.target as HTMLInputElement;
