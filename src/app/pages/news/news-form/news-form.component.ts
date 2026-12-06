@@ -15,6 +15,7 @@ import {
   measureNewsDocument, NewsDocumentSize, exceedsNewsSafeLimit,
   NEWS_DOCUMENT_SAFE_LIMIT, NEWS_DOCUMENT_WARNING_LIMIT
 } from './news-document-size';
+import { optimizeJpeg, ImageOptimizationResult } from './news-image-optimization';
 
 interface ContentItem {
   id: string;
@@ -22,6 +23,7 @@ interface ContentItem {
   content: string;
   fileName?: string;
   error?: string;
+  optimizationNotice?: string;
   imageSource?: string;     // Novo campo para o texto da fonte
   imageSourceLink?: string; // Novo campo para o link da fonte
 }
@@ -58,6 +60,8 @@ export class NewsFormComponent implements OnInit, OnDestroy {
   // Variáveis para validação de imagem
   readonly MAX_IMAGE_SIZE = 1 * 1024 * 1024; // 1MB em bytes
   mainImageError: string | null = null;
+  optimizePhotos = false;
+  mainImageOptimizationNotice: string | null = null;
 
   // Uma leitura vigente por destino; a identidade do leitor invalida callbacks antigos.
   private readonly imageReads = new Map<'main' | ContentItem, FileReader>();
@@ -299,6 +303,7 @@ export class NewsFormComponent implements OnInit, OnDestroy {
     onFailure: (message: string) => void
   ): void {
     const reader = new FileReader();
+    const shouldOptimize = this.optimizePhotos && file.type === 'image/jpeg';
     this.imageReads.set(target, reader);
 
     const settle = (action: () => void): void => {
@@ -308,14 +313,33 @@ export class NewsFormComponent implements OnInit, OnDestroy {
       action();
     };
 
-    reader.onload = () => settle(() => {
+    reader.onload = () => {
+      if (this.imageReads.get(target) !== reader) return;
       const result = reader.result;
       if (typeof result !== 'string' || !result.startsWith('data:image/')) {
-        onFailure('Não foi possível ler uma imagem válida.');
+        settle(() => onFailure('Não foi possível ler uma imagem válida.'));
         return;
       }
-      onSuccess(result);
-    });
+      if (!shouldOptimize) {
+        settle(() => onSuccess(result));
+        return;
+      }
+      // A leitura permanece pendente até a otimização terminar. O mesmo token
+      // impede que a conclusão sobrescreva uma seleção mais recente.
+      void this.optimizeSelectedImage(result).then(optimized => settle(() => {
+        const notice = optimized.optimized
+          ? `Fotografia otimizada: redução de ${Math.round(100 * (1 - optimized.optimizedBytes / optimized.originalBytes))}%. Confira a pré-visualização.`
+          : 'Imagem original mantida (sem redução relevante ou otimização indisponível).';
+        if (target === 'main') this.mainImageOptimizationNotice = notice;
+        else target.optimizationNotice = notice;
+        onSuccess(optimized.dataUrl);
+      }), () => settle(() => {
+        const notice = 'Não foi possível otimizar; imagem original mantida.';
+        if (target === 'main') this.mainImageOptimizationNotice = notice;
+        else target.optimizationNotice = notice;
+        onSuccess(result);
+      }));
+    };
     reader.onerror = () => settle(() =>
       onFailure('Não foi possível ler a imagem selecionada.'));
     reader.onabort = () => settle(() =>
@@ -326,6 +350,10 @@ export class NewsFormComponent implements OnInit, OnDestroy {
     } catch {
       settle(() => onFailure('Não foi possível iniciar a leitura da imagem.'));
     }
+  }
+
+  private optimizeSelectedImage(dataUrl: string): Promise<ImageOptimizationResult> {
+    return optimizeJpeg(dataUrl);
   }
 
   ngOnDestroy(): void {
@@ -344,6 +372,7 @@ export class NewsFormComponent implements OnInit, OnDestroy {
     if (!file) return;
 
     this.invalidateImageRead('main');
+    this.mainImageOptimizationNotice = null;
     this.mainImageError = null;
     const control = this.newsForm.get('mainImage');
 
@@ -364,6 +393,8 @@ export class NewsFormComponent implements OnInit, OnDestroy {
       return;
     }
 
+    // Permite selecionar o mesmo arquivo novamente, inclusive sem otimização.
+    input.value = '';
     this.readImage('main', file, result => {
       this.newsForm.patchValue({ mainImage: result });
       this.mainImageFileName = file.name;
@@ -405,6 +436,7 @@ export class NewsFormComponent implements OnInit, OnDestroy {
     if (!file) return;
 
     this.invalidateImageRead(item);
+    item.optimizationNotice = undefined;
     item.error = undefined;
 
     const fail = (message: string): void => {
@@ -423,6 +455,7 @@ export class NewsFormComponent implements OnInit, OnDestroy {
       return;
     }
 
+    input.value = '';
     this.readImage(item, file, result => {
       item.content = result;
       item.fileName = file.name;

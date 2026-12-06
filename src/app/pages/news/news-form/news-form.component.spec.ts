@@ -24,6 +24,7 @@ import {
   measureNewsDocument, NewsSizePayload, stringStorageBytes, valueStorageBytes,
   NEWS_DOCUMENT_SAFE_LIMIT
 } from './news-document-size';
+import { chooseSmallerJpeg, dataUrlBinaryBytes, optimizeJpeg, ImageOptimizationResult } from './news-image-optimization';
 
 import {
   FirestoreNewsService
@@ -971,6 +972,67 @@ describe('NewsFormComponent - persistência de notícias', () => {
       expect(component.canSubmit).toBeTrue();
       expectNoSave();
     });
+    it('T49 - deve preservar a imagem quando a otimização não foi autorizada', () => {
+      const optimizer = spyOn<any>(component, 'optimizeSelectedImage');
+      component.onMainImageChange(selection('foto.jpg', 'image/jpeg'));
+      const jpeg = 'data:image/jpeg;base64,AAAA';
+      finish(0, jpeg);
+      expect(optimizer).not.toHaveBeenCalled();
+      expect(component.newsForm.get('mainImage')?.value).toBe(jpeg);
+    });
+
+    it('T50 - deve aguardar a otimização e ignorar resultado obsoleto', async () => {
+      component.optimizePhotos = true;
+      let resolve!: (result: ImageOptimizationResult) => void;
+      const pending = new Promise<ImageOptimizationResult>(res => { resolve = res; });
+      spyOn<any>(component, 'optimizeSelectedImage').and.returnValue(pending);
+      const jpeg = 'data:image/jpeg;base64,AAAA';
+      component.onMainImageChange(selection('antiga.jpg', 'image/jpeg'));
+      finish(0, jpeg);
+      expect(component.isProcessingImages).toBeTrue();
+      await component.onSubmit();
+      expectNoSave();
+      component.onMainImageChange(selection('nova.png'));
+      finish(1, IMAGE_B);
+      resolve({ dataUrl: jpeg, originalBytes: 3, optimizedBytes: 3, optimized: false });
+      await pending;
+      expect(component.newsForm.get('mainImage')?.value).toBe(IMAGE_B);
+      expect(component.mainImageFileName).toBe('nova.png');
+      expect(component.canSubmit).toBeTrue();
+    });
+
+    it('T51 - deve aplicar o JPEG otimizado e atualizar a capacidade', async () => {
+      component.optimizePhotos = true;
+      const item = imageItem();
+      const jpeg = 'data:image/jpeg;base64,' + 'A'.repeat(4000);
+      const smaller = 'data:image/jpeg;base64,' + 'A'.repeat(2000);
+      const result = { dataUrl: smaller, originalBytes: 3000, optimizedBytes: 1500, optimized: true };
+      const pending = Promise.resolve(result);
+      spyOn<any>(component, 'optimizeSelectedImage').and.returnValue(pending);
+      component.onImageUpload(item, selection('foto.jpg', 'image/jpeg'));
+      finish(0, jpeg);
+      expect(component.isProcessingImages).toBeTrue();
+      await pending;
+      expect(item.content).toBe(smaller);
+      expect(item.optimizationNotice).toContain('50%');
+      expect(component.canSubmit).toBeTrue();
+      await component.onSubmit();
+      expect(firestoreMock.addNews.calls.mostRecent().args[0].fullContent[0].content).toBe(smaller);
+    });
+
+    it('T52 - deve manter o original quando a otimização falhar', async () => {
+      component.optimizePhotos = true;
+      const item = imageItem();
+      const jpeg = 'data:image/jpeg;base64,AAAA';
+      const pending = Promise.reject(new Error('Falha simulada'));
+      spyOn<any>(component, 'optimizeSelectedImage').and.returnValue(pending);
+      component.onImageUpload(item, selection('foto.jpg', 'image/jpeg'));
+      finish(0, jpeg);
+      await pending.catch(() => undefined);
+      expect(item.content).toBe(jpeg);
+      expect(component.isProcessingImages).toBeFalse();
+      expect(component.canSubmit).toBeTrue();
+    });
   });
 
   describe('Validação preventiva da capacidade', () => {
@@ -1158,5 +1220,61 @@ describe('Estimativa de capacidade do documento de noticias', () => {
     const first = measureNewsDocument(payload);
     expect(measureNewsDocument(payload)).toEqual(first);
     expect(JSON.stringify(payload)).toBe(before);
+  });
+});
+
+
+describe('Otimização opcional de fotografias', () => {
+  const prefix = 'data:image/jpeg;base64,';
+
+  it('T53 - deve calcular bytes binários incluindo padding Base64', () => {
+    expect(dataUrlBinaryBytes(prefix + 'AQ==')).toBe(1);
+    expect(dataUrlBinaryBytes(prefix + 'AQI=')).toBe(2);
+    expect(dataUrlBinaryBytes(prefix + 'AQID')).toBe(3);
+  });
+
+  it('T54 - deve manter candidatos maiores ou com ganho insuficiente', () => {
+    const original = prefix + 'A'.repeat(400);
+    expect(chooseSmallerJpeg(original, prefix + 'A'.repeat(500)).dataUrl).toBe(original);
+    expect(chooseSmallerJpeg(original, prefix + 'A'.repeat(380)).optimized).toBeFalse();
+    expect(chooseSmallerJpeg(original, prefix + 'A'.repeat(200)).optimized).toBeTrue();
+  });
+
+  it('T55 - deve preservar PNG e WebP sem conversão', async () => {
+    for (const mime of ['image/png', 'image/webp']) {
+      const original = `data:${mime};base64,AAAA`;
+      expect((await optimizeJpeg(original)).dataUrl).toBe(original);
+    }
+  });
+
+  it('T56 - deve manter o original se a decodificação falhar', async () => {
+    const original = prefix + 'AAAA';
+    expect((await optimizeJpeg(original)).dataUrl).toBe(original);
+  });
+
+  it('T57 - deve produzir um JPEG menor sem alterar as dimensões', async () => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 640;
+    canvas.height = 480;
+    const ctx = canvas.getContext('2d')!;
+    const pixels = ctx.createImageData(canvas.width, canvas.height);
+    let seed = 12345;
+    for (let i = 0; i < pixels.data.length; i += 4) {
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      pixels.data[i] = seed & 255;
+      pixels.data[i + 1] = (seed >>> 8) & 255;
+      pixels.data[i + 2] = (seed >>> 16) & 255;
+      pixels.data[i + 3] = 255;
+    }
+    ctx.putImageData(pixels, 0, 0);
+    const original = canvas.toDataURL('image/jpeg', 1);
+    const result = await optimizeJpeg(original);
+    expect(result.optimized).toBeTrue();
+    expect(result.optimizedBytes).toBeLessThan(result.originalBytes);
+    const decoded = new Image();
+    decoded.src = result.dataUrl;
+    await decoded.decode();
+    expect(decoded.naturalWidth).toBe(640);
+    expect(decoded.naturalHeight).toBe(480);
   });
 });

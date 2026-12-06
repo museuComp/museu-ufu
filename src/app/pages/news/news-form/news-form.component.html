@@ -66,6 +66,18 @@
           </mat-select>
         </mat-form-field>
 
+        <div style="margin-bottom: 12px;">
+          <label>
+            <input type="checkbox" [checked]="optimizePhotos"
+                   (change)="optimizePhotos = $any($event.target).checked">
+            Otimizar próximas fotografias JPEG selecionadas (opcional)
+          </label>
+          <p class="section-description">
+            Mantém as dimensões, mas pode reduzir a qualidade e remover metadados.
+            Deixe desmarcado para figuras científicas, diagramas e imagens com texto.
+            PNG e WebP são preservados. Para recuperar o original, desmarque e selecione o arquivo novamente.
+          </p>
+        </div>
         <div class="image-upload-section">
           <label>Imagem Principal <span style="font-size: 12px; color: #666; font-weight: normal;">(Máx:
               1MB)</span></label>
@@ -81,6 +93,9 @@
 
           <p *ngIf="isImageProcessing('main')" class="section-description">
             Processando a imagem principal...
+          </p>
+          <p *ngIf="mainImageOptimizationNotice" role="status" class="section-description">
+            {{ mainImageOptimizationNotice }}
           </p>
           <div *ngIf="mainImageError" role="alert" class="form-error" style="color: #f44336; margin-top: 8px; font-size: 13px;">
             <mat-icon style="font-size: 16px; width: 16px; height: 16px; vertical-align: middle;">error</mat-icon>
@@ -170,6 +185,9 @@
                   <p *ngIf="!isImageProcessing(item) && !item.error && !item.content.trim()"
                     class="section-description">
                     Selecione uma imagem ou remova este bloco antes de salvar.
+                  </p>
+                  <p *ngIf="item.optimizationNotice" role="status" class="section-description">
+                    {{ item.optimizationNotice }}
                   </p>
                   <div *ngIf="item.error" role="alert" class="form-error" style="color: #f44336; margin-top: 8px; font-size: 13px;">
                     <mat-icon style="font-size: 16px; width: 16px; height: 16px; vertical-align: middle;">error</mat-icon>
