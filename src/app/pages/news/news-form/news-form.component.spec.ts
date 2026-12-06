@@ -9,6 +9,12 @@ import {
 } from '@angular/core/testing';
 
 import { FormBuilder } from '@angular/forms';
+import { provideNoopAnimations } from '@angular/platform-browser/animations';
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { By } from '@angular/platform-browser';
+import { CdkDropList } from '@angular/cdk/drag-drop';
+import { MarkdownModule } from 'ngx-markdown';
 
 import {
   ActivatedRoute,
@@ -1276,5 +1282,260 @@ describe('Otimização opcional de fotografias', () => {
     await decoded.decode();
     expect(decoded.naturalWidth).toBe(640);
     expect(decoded.naturalHeight).toBe(480);
+  });
+});
+
+
+describe('NewsFormComponent - integração do formulário e da pré-visualização', () => {
+  let fixture: ComponentFixture<NewsFormComponent>;
+  let component: NewsFormComponent;
+  let root: HTMLElement;
+  let firestore: { getNewsById: jasmine.Spy; addNews: jasmine.Spy; updateNews: jasmine.Spy };
+  let router: { navigate: jasmine.Spy };
+  let route: { snapshot: { paramMap: ReturnType<typeof convertToParamMap> } };
+  let cover: string;
+  let internal: string;
+
+  // Imagens pequenas e reais, sem arquivos externos ou acesso à rede.
+  function png(color: string): string {
+    const canvas = document.createElement('canvas');
+    canvas.width = 4;
+    canvas.height = 4;
+    const ctx = canvas.getContext('2d')!;
+    ctx.fillStyle = color;
+    ctx.fillRect(0, 0, 4, 4);
+    return canvas.toDataURL('image/png');
+  }
+
+  beforeEach(async () => {
+    cover = png('#004b84');
+    internal = png('#ee8800');
+    firestore = {
+      getNewsById: jasmine.createSpy('getNewsById').and.returnValue(of(undefined)),
+      addNews: jasmine.createSpy('addNews').and.callFake(() => Promise.resolve()),
+      updateNews: jasmine.createSpy('updateNews').and.callFake(() => Promise.resolve())
+    };
+    router = { navigate: jasmine.createSpy('navigate').and.callFake(() => Promise.resolve(true)) };
+    route = { snapshot: { paramMap: convertToParamMap({}) } };
+    // Mantém o template, Material, CDK e Markdown reais; substitui serviços externos.
+    await TestBed.configureTestingModule({
+      imports: [NewsFormComponent, MarkdownModule.forRoot()],
+      providers: [
+        provideNoopAnimations(),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: ActivatedRoute, useValue: route },
+        { provide: FirestoreNewsService, useValue: firestore },
+        { provide: Router, useValue: router },
+        { provide: NavigationService, useValue: { route: (path: string) => `/pt-br/${path}` } }
+      ]
+    }).compileComponents();
+  });
+
+  afterEach(() => {
+    TestBed.inject(HttpTestingController).verify();
+  });
+
+  function render(editId?: string): void {
+    if (editId) route.snapshot.paramMap = convertToParamMap({ id: editId });
+    fixture = TestBed.createComponent(NewsFormComponent);
+    component = fixture.componentInstance;
+    root = fixture.nativeElement;
+    fixture.detectChanges();
+    if (!editId) {
+      component.newsForm.setValue({
+        summaryTitle: 'Notícia de teste',
+        summaryDescription: 'Descrição para validação da notícia.',
+        category: 'Notícias', mainImage: cover, writer: 'Redator de teste'
+      });
+      fixture.detectChanges();
+    }
+  }
+
+  function submitButton(): HTMLButtonElement {
+    return root.querySelector<HTMLButtonElement>('button[type="submit"]')!;
+  }
+
+  function addImage(): void {
+    const button = Array.from(root.querySelectorAll<HTMLButtonElement>('.additional-content-controls button'))
+      .find(item => item.textContent?.includes('Adicionar Imagem'))!;
+    button.click();
+    fixture.detectChanges();
+  }
+
+  function selectFile(input: HTMLInputElement, file: File): void {
+    const transfer = new DataTransfer();
+    transfer.items.add(file);
+    input.files = transfer.files;
+    input.dispatchEvent(new Event('change', { bubbles: true }));
+    fixture.detectChanges();
+  }
+
+  function enterText(selector: string, value: string): void {
+    const input = root.querySelector<HTMLInputElement | HTMLTextAreaElement>(selector)!;
+    input.value = value;
+    input.dispatchEvent(new Event('input', { bubbles: true }));
+    fixture.detectChanges();
+  }
+
+  function expectNoPersistence(): void {
+    expect(firestore.addNews).not.toHaveBeenCalled();
+    expect(firestore.updateNews).not.toHaveBeenCalled();
+    expect(router.navigate).not.toHaveBeenCalled();
+  }
+
+  it('T58 - deve refletir a edição do título e a autorização de otimização na interface', () => {
+    render();
+    expect(submitButton().disabled).toBeFalse();
+    enterText('#summaryTitle', 'Título atualizado pelo formulário');
+    expect(root.querySelector('.preview-card-mock h1')?.textContent).toContain('Título atualizado pelo formulário');
+    const checkbox = root.querySelector<HTMLInputElement>('input[type="checkbox"]')!;
+    expect(checkbox.checked).toBeFalse();
+    checkbox.click();
+    fixture.detectChanges();
+    expect(component.optimizePhotos).toBeTrue();
+    expect(checkbox.checked).toBeTrue();
+    expectNoPersistence();
+  });
+
+  it('T59 - deve bloquear o botão ao adicionar um bloco vazio e liberar ao removê-lo', () => {
+    render();
+    addImage();
+    expect(submitButton().disabled).toBeTrue();
+    expect(root.textContent).toContain('Selecione uma imagem ou remova este bloco');
+    submitButton().click();
+    expectNoPersistence();
+    root.querySelector<HTMLButtonElement>('.content-item-actions button')!.click();
+    fixture.detectChanges();
+    expect(root.querySelectorAll('.content-item').length).toBe(0);
+    expect(submitButton().disabled).toBeFalse();
+  });
+
+  it('T60 - deve exibir erro de arquivo inválido, preservar a capa e recuperar após uma leitura real', async () => {
+    render();
+    const input = root.querySelector<HTMLInputElement>('.image-upload-section input[type="file"]')!;
+    selectFile(input, new File(['texto'], 'invalido.txt', { type: 'text/plain' }));
+    expect(root.querySelector('.image-upload-section [role="alert"]')?.textContent).toContain('Tipo de arquivo não permitido');
+    expect(root.querySelector<HTMLImageElement>('img[alt="Capa da Notícia"]')?.getAttribute('src')).toBe(cover);
+    expect(submitButton().disabled).toBeTrue();
+    // Captura o término do FileReader real, sem depender de uma espera arbitrária.
+    const originalRead = FileReader.prototype.readAsDataURL;
+    let finish!: () => void;
+    const readFinished = new Promise<void>(resolve => { finish = resolve; });
+    spyOn(FileReader.prototype, 'readAsDataURL').and.callFake(function(this: FileReader, blob: Blob) {
+      this.addEventListener('loadend', () => finish(), { once: true });
+      originalRead.call(this, blob);
+    });
+    const bytes = Uint8Array.from(atob(internal.split(',')[1]), char => char.charCodeAt(0));
+    selectFile(input, new File([bytes], 'capa.png', { type: 'image/png' }));
+    expect(submitButton().disabled).toBeTrue();
+    expect(root.textContent).toContain('Aguarde a conclusão do processamento das imagens');
+    await readFinished;
+    fixture.detectChanges();
+    expect(root.querySelector('.image-upload-section [role="alert"]')).toBeNull();
+    expect(root.querySelector<HTMLImageElement>('img[alt="Capa da Notícia"]')?.getAttribute('src')).toBe(internal);
+    expect(submitButton().disabled).toBeFalse();
+    expectNoPersistence();
+  });
+
+  it('T61 - deve apresentar aviso e bloqueio de capacidade e recuperar após reduzir o conteúdo', () => {
+    render();
+    enterText('#summaryDescription', 'a'.repeat(850000));
+    expect(root.textContent).toContain('A notícia está próxima do limite');
+    expect(submitButton().disabled).toBeFalse();
+    enterText('#summaryDescription', 'a'.repeat(1000000));
+    expect(root.textContent).toContain('A notícia excede o limite preventivo');
+    expect(submitButton().disabled).toBeTrue();
+    expect(root.querySelector<HTMLProgressElement>('progress')?.value).toBeGreaterThan(component.documentSafeLimit);
+    submitButton().click();
+    expectNoPersistence();
+    enterText('#summaryDescription', 'Descrição revisada para a notícia.');
+    expect(submitButton().disabled).toBeFalse();
+    expect(root.textContent).not.toContain('A notícia excede o limite preventivo');
+  });
+
+  it('T62 - deve atualizar a ordem, a fonte e o link na pré-visualização e na criação simulada', async () => {
+    render();
+    addImage();
+    addImage();
+    component.fullContent[0].content = cover;
+    component.fullContent[1].content = internal;
+    fixture.detectChanges();
+    const second = root.querySelectorAll<HTMLElement>('.content-item')[1];
+    const source = second.querySelector<HTMLInputElement>('input[placeholder*="Arquivo do Museu"]')!;
+    source.value = 'Acervo de teste';
+    source.dispatchEvent(new Event('input', { bubbles: true }));
+    const link = second.querySelector<HTMLInputElement>('input[placeholder*="linkdafonte"]')!;
+    link.value = 'https://example.invalid/fonte';
+    link.dispatchEvent(new Event('input', { bubbles: true }));
+    // Emite a saída do CDK ligada ao template, sem simular gestos físicos de arrastar.
+    fixture.debugElement.query(By.directive(CdkDropList)).triggerEventHandler('cdkDropListDropped', {
+      previousIndex: 1, currentIndex: 0
+    });
+    fixture.detectChanges();
+    const previews = root.querySelectorAll<HTMLImageElement>('.preview-full-content img');
+    expect(previews.length).toBe(2);
+    expect(previews[0].getAttribute('src')).toBe(internal);
+    expect(previews[1].getAttribute('src')).toBe(cover);
+    expect(root.querySelector('.preview-full-content a')?.getAttribute('href')).toBe('https://example.invalid/fonte');
+    let confirm!: () => void;
+    firestore.addNews.and.returnValue(new Promise<void>(resolve => { confirm = resolve; }));
+    submitButton().click();
+    fixture.detectChanges();
+    expect(firestore.addNews).toHaveBeenCalledTimes(1);
+    expect(firestore.addNews.calls.mostRecent().args[0].fullContent).toEqual([
+      { type: 'image', content: internal, imageSource: 'Acervo de teste', imageSourceLink: 'https://example.invalid/fonte' },
+      { type: 'image', content: cover, imageSource: '', imageSourceLink: '' }
+    ]);
+    expect(submitButton().disabled).toBeTrue();
+    expect(root.textContent).toContain('Salvando notícia');
+    expect(router.navigate).not.toHaveBeenCalled();
+    confirm();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(router.navigate).toHaveBeenCalledTimes(1);
+    expect(submitButton().textContent).toContain('Notícia salva');
+  });
+
+  it('T63 - deve carregar a notícia existente e atualizar sem criar outra', async () => {
+    firestore.getNewsById.and.returnValue(of({
+      summary: { title: 'Notícia existente', description: 'Descrição original da notícia.',
+        category: 'Notícias', mainImage: cover, writer: 'Redator de teste' },
+      fullContent: [{ type: 'image', content: internal, imageSource: 'Fonte existente' }]
+    }));
+    render('noticia-isolada');
+    expect(root.querySelector('h1')?.textContent).toContain('Editar Notícia');
+    expect(root.querySelector('.preview-full-content')?.textContent).toContain('Fonte existente');
+    enterText('#summaryTitle', 'Notícia editada');
+    submitButton().click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(firestore.updateNews).toHaveBeenCalledTimes(1);
+    expect(firestore.updateNews).toHaveBeenCalledWith('noticia-isolada', jasmine.objectContaining({
+      summary: jasmine.objectContaining({ title: 'Notícia editada' }),
+      fullContent: [jasmine.objectContaining({ content: internal, imageSource: 'Fonte existente' })]
+    }));
+    expect(firestore.addNews).not.toHaveBeenCalled();
+    expect(router.navigate).toHaveBeenCalledTimes(1);
+  });
+
+  it('T64 - deve mostrar a falha de persistência e preservar o conteúdo para nova tentativa', async () => {
+    spyOn(console, 'error');
+    firestore.addNews.and.callFake(() => Promise.reject(new Error('Falha simulada')));
+    render();
+    submitButton().click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(root.querySelector('[role="alert"]')?.textContent).toContain('Não foi possível confirmar o salvamento');
+    expect(root.querySelector<HTMLInputElement>('#summaryTitle')?.value).toBe('Notícia de teste');
+    expect(submitButton().disabled).toBeFalse();
+    expect(router.navigate).not.toHaveBeenCalled();
+    firestore.addNews.and.callFake(() => Promise.resolve());
+    submitButton().click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(firestore.addNews).toHaveBeenCalledTimes(2);
+    expect(router.navigate).toHaveBeenCalledTimes(1);
+    expect(submitButton().disabled).toBeTrue();
   });
 });
