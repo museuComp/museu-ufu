@@ -19,6 +19,11 @@ import {
 import { of } from 'rxjs';
 
 import { NewsFormComponent } from './news-form.component';
+import {
+  documentStorageBytes, FIRESTORE_DOCUMENT_LIMIT, FIRESTORE_FIELD_LIMIT,
+  measureNewsDocument, NewsSizePayload, stringStorageBytes, valueStorageBytes,
+  NEWS_DOCUMENT_SAFE_LIMIT
+} from './news-document-size';
 
 import {
   FirestoreNewsService
@@ -333,7 +338,7 @@ describe('NewsFormComponent - persistência de notícias', () => {
     })
   );
 
-  describe('Patch 03B - salvamento seguro', () => {
+  describe('Salvamento seguro', () => {
     let persistenceMock: jasmine.SpyObj<FirestoreNewsService>;
     let routerMock: jasmine.SpyObj<Router>;
 
@@ -657,7 +662,7 @@ describe('NewsFormComponent - persistência de notícias', () => {
     });
   });
 
-  describe('Patch 04A - processamento seguro de imagens', () => {
+  describe('Processamento seguro de imagens', () => {
     type ImageItem = NewsFormComponent['fullContent'][number];
     const OLD_IMAGE = 'data:image/png;base64,AAAA';
     const IMAGE_A = 'data:image/png;base64,AQID';
@@ -966,5 +971,192 @@ describe('NewsFormComponent - persistência de notícias', () => {
       expect(component.canSubmit).toBeTrue();
       expectNoSave();
     });
+  });
+
+  describe('Validação preventiva da capacidade', () => {
+    const dataUrl = 'data:image/png;base64,';
+
+    function expectNoSave(): void {
+      expect(firestoreMock.addNews).not.toHaveBeenCalled();
+      expect(firestoreMock.updateNews).not.toHaveBeenCalled();
+      expect(routerMock.navigate).not.toHaveBeenCalled();
+    }
+
+    it('T43 - deve bloquear a criação com imagens acumuladas acima do limite', async () => {
+      component.newsForm.patchValue({ mainImage: dataUrl + 'A'.repeat(400000) });
+      component.fullContent = [
+        { id: 'a', type: 'image', content: dataUrl + 'B'.repeat(400000) },
+        { id: 'b', type: 'image', content: dataUrl + 'C'.repeat(400000) }
+      ];
+      expect(component.documentSize.exceedsDocumentLimit).toBeTrue();
+      expect(component.canSubmit).toBeFalse();
+      await component.onSubmit();
+      expectNoSave();
+      expect(component.isSaving).toBeFalse();
+      expect(component.fullContent.length).toBe(2);
+    });
+
+    it('T44 - deve bloquear a edição acima do limite sem chamar o serviço', async () => {
+      component.isEditMode = true;
+      component.newsId = 'news-edit-id';
+      component.newsForm.patchValue({ mainImage: dataUrl + 'A'.repeat(1100000) });
+      expect(component.hasDocumentCapacityError).toBeTrue();
+      await component.onSubmit();
+      expectNoSave();
+      expect(component.newsForm.get('mainImage')?.value.length).toBe(1100000 + dataUrl.length);
+    });
+
+    it('T45 - deve liberar e salvar após reduzir o tamanho acumulado', async () => {
+      component.newsForm.patchValue({ mainImage: dataUrl + 'A'.repeat(600000) });
+      component.fullContent = [{ id: 'a', type: 'image', content: dataUrl + 'B'.repeat(500000) }];
+      expect(component.canSubmit).toBeFalse();
+      await component.onSubmit();
+      expectNoSave();
+      component.removeContent(0);
+      expect(component.canSubmit).toBeTrue();
+      await component.onSubmit();
+      expect(firestoreMock.addNews).toHaveBeenCalledTimes(1);
+      expect(routerMock.navigate).toHaveBeenCalledTimes(1);
+    });
+
+    it('T46 - deve respeitar o limite preventivo e sua margem de segurança', async () => {
+      const original = component.documentSize.estimatedBytes;
+      const current = component.newsForm.get('mainImage')?.value as string;
+      const atLimit = current + 'A'.repeat(NEWS_DOCUMENT_SAFE_LIMIT - original);
+      component.newsForm.patchValue({ mainImage: atLimit });
+      expect(component.documentSize.estimatedBytes).toBe(NEWS_DOCUMENT_SAFE_LIMIT);
+      expect(component.canSubmit).toBeTrue();
+      component.newsForm.patchValue({ mainImage: atLimit + 'A' });
+      expect(component.documentSize.exceedsDocumentLimit).toBeFalse();
+      expect(component.hasDocumentCapacityError).toBeTrue();
+      await component.onSubmit();
+      expectNoSave();
+    });
+
+    it('T47 - deve recalcular a capacidade quando texto, fonte ou link mudar', () => {
+      component.fullContent = [{ id: 'a', type: 'image', content: dataUrl + 'AAAA' }];
+      const initial = component.documentSize.estimatedBytes;
+      component.fullContent[0].imageSource = 'ação';
+      expect(component.documentSize.estimatedBytes).toBe(initial + 6);
+      component.fullContent[0].imageSourceLink = 'https://example.com';
+      const withLink = component.documentSize.estimatedBytes;
+      expect(withLink).toBe(initial + 6 + 19);
+      component.newsForm.patchValue({ summaryTitle: component.newsForm.value.summaryTitle + '😀' });
+      expect(component.documentSize.estimatedBytes).toBe(withLink + 4);
+    });
+
+    it('T48 - deve preservar o payload e atualizar a notícia dentro do limite', async () => {
+      component.isEditMode = true;
+      component.newsId = 'abc';
+      component.fullContent = [{ id: 'local', type: 'image', content: dataUrl + 'AAAA',
+        imageSource: 'Arquivo do Museu', imageSourceLink: 'https://example.com' }];
+      const size = component.documentSize;
+      expect(component.documentSize).toBe(size);
+      expect(component.canSubmit).toBeTrue();
+      await component.onSubmit();
+      expect(firestoreMock.updateNews).toHaveBeenCalledTimes(1);
+      const [id, payload] = firestoreMock.updateNews.calls.mostRecent().args;
+      expect(id).toBe('abc');
+      expect(payload.fullContent).toEqual([{ type: 'image', content: dataUrl + 'AAAA',
+        imageSource: 'Arquivo do Museu', imageSourceLink: 'https://example.com' }]);
+      expect(measureNewsDocument(payload, id)).toEqual(size);
+      expect(firestoreMock.addNews).not.toHaveBeenCalled();
+      expect(routerMock.navigate).toHaveBeenCalledTimes(1);
+    });
+  });
+});
+
+describe('Estimativa de capacidade do documento de noticias', () => {
+  const dataUrl = 'data:image/png;base64,';
+  const news = (mainImage = dataUrl + 'AAAA'): NewsSizePayload => ({
+    summary: { title: 'Teste', description: 'Descricao de teste', category: 'Noticias',
+      mainImage, writer: 'Redator' },
+    fullContent: []
+  });
+
+  it('T33 - deve contabilizar strings UTF-8, inclusive acentos e emoji', () => {
+    expect(stringStorageBytes('')).toBe(1);
+    expect(stringStorageBytes('abc')).toBe(4);
+    expect(stringStorageBytes('ação')).toBe(7);
+    expect(stringStorageBytes('😀')).toBe(5);
+  });
+
+  it('T34 - deve reproduzir o exemplo oficial de documento com 147 bytes', () => {
+    expect(documentStorageBytes(['users', 'jeff', 'tasks', 'my_task_id'], {
+      type: 'Personal', done: false, priority: 1, description: 'Learn Cloud Firestore'
+    })).toBe(147);
+  });
+
+  it('T35 - deve contabilizar mapas, arrays e campos escalares', () => {
+    expect(valueStorageBytes({ x: 'a' })).toBe(36);
+    expect(valueStorageBytes(['a', true, null, 1])).toBe(12);
+    expect(valueStorageBytes([])).toBe(0);
+  });
+
+  it('T36 - deve incluir texto, fonte e link no tamanho total', () => {
+    const payload = news();
+    const before = measureNewsDocument(payload);
+    payload.fullContent.push({ type: 'text', content: 'Computação 😀' });
+    payload.fullContent.push({ type: 'image', content: dataUrl + 'AAAA',
+      imageSource: 'Arquivo do Museu', imageSourceLink: 'https://example.com' });
+    const after = measureNewsDocument(payload);
+    expect(after.estimatedBytes).toBeGreaterThan(before.estimatedBytes);
+    expect(after.imageValueBytes).toBe(2 * stringStorageBytes(dataUrl + 'AAAA'));
+    payload.fullContent[1].imageSourceLink += '/fonte';
+    expect(measureNewsDocument(payload).estimatedBytes - after.estimatedBytes).toBe(6);
+  });
+
+  it('T37 - deve demonstrar que arquivo de 1 MiB em Base64 excede a capacidade', () => {
+    const chars = 4 * Math.ceil(FIRESTORE_DOCUMENT_LIMIT / 3);
+    const result = measureNewsDocument(news(dataUrl + 'A'.repeat(chars)));
+    expect(result.exceedsDocumentLimit).toBeTrue();
+    expect(result.exceedsFieldLimit).toBeTrue();
+    expect(result.remainingBytes).toBeLessThan(0);
+  });
+
+  it('T38 - deve detectar excesso acumulado com imagens individualmente menores', () => {
+    const payload = news(dataUrl + 'A'.repeat(400000));
+    payload.fullContent.push({ type: 'image', content: dataUrl + 'B'.repeat(400000) });
+    expect(measureNewsDocument(payload).exceedsDocumentLimit).toBeFalse();
+    payload.fullContent.push({ type: 'image', content: dataUrl + 'C'.repeat(400000) });
+    expect(measureNewsDocument(payload).exceedsDocumentLimit).toBeTrue();
+  });
+
+  it('T39 - deve distinguir o limite do documento do limite do valor de campo', () => {
+    const payload = news();
+    const initial = measureNewsDocument(payload);
+    payload.summary.mainImage += 'A'.repeat(FIRESTORE_DOCUMENT_LIMIT - initial.estimatedBytes);
+    const atLimit = measureNewsDocument(payload);
+    expect(atLimit.estimatedBytes).toBe(FIRESTORE_DOCUMENT_LIMIT);
+    expect(atLimit.exceedsDocumentLimit).toBeFalse();
+    payload.summary.mainImage += 'A';
+    expect(measureNewsDocument(payload).exceedsDocumentLimit).toBeTrue();
+    expect(FIRESTORE_FIELD_LIMIT).toBe(1048487);
+    expect(measureNewsDocument(news(dataUrl + 'A'.repeat(FIRESTORE_FIELD_LIMIT))).exceedsFieldLimit).toBeTrue();
+  });
+
+  it('T40 - deve considerar o tamanho real do ID na edicao', () => {
+    const payload = news();
+    expect(measureNewsDocument(payload, 'abc').estimatedBytes).toBe(
+      measureNewsDocument(payload).estimatedBytes - 17);
+  });
+
+  it('T41 - deve estimar a ocupacao das duas imagens do caso investigado', () => {
+    const payload = news(dataUrl + 'A'.repeat(582262 - dataUrl.length));
+    payload.fullContent.push({ type: 'image', content: dataUrl + 'B'.repeat(227498 - dataUrl.length) });
+    const result = measureNewsDocument(payload);
+    expect(result.imageValueBytes).toBe(809762);
+    expect(result.imageValueBytes / FIRESTORE_DOCUMENT_LIMIT * 100).toBeCloseTo(77.22, 2);
+    expect(result.estimatedBytes).toBeGreaterThan(result.imageValueBytes);
+    expect(result.exceedsDocumentLimit).toBeFalse();
+  });
+
+  it('T42 - deve preservar a entrada e produzir a mesma estimativa em chamadas repetidas', () => {
+    const payload = news();
+    payload.fullContent.push({ type: 'image', content: dataUrl + 'AAAA' });
+    const before = JSON.stringify(payload);
+    const first = measureNewsDocument(payload);
+    expect(measureNewsDocument(payload)).toEqual(first);
+    expect(JSON.stringify(payload)).toBe(before);
   });
 });

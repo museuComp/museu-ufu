@@ -212,6 +212,34 @@
           Corrija os erros de imagem ou remova os blocos de imagem vazios.
         </p>
       </div>
+      <!-- Estimativa preventiva da capacidade, incluindo os dados do formulário. -->
+      <section *ngIf="documentSize as size" aria-labelledby="news-capacity-title"
+               style="margin-top: 16px;">
+        <h3 id="news-capacity-title" style="font-size: 16px; margin-bottom: 6px;">
+          Capacidade estimada da notícia
+        </h3>
+        <p class="section-description">
+          {{ size.estimatedBytes / 1024 | number:'1.0-1' }} KiB de 1024 KiB
+          ({{ size.usagePercent | number:'1.0-1' }}%).
+          Limite preventivo: {{ documentSafeLimit / 1024 | number:'1.0-1' }} KiB.
+        </p>
+        <progress aria-label="Ocupação estimada do documento"
+                  [value]="size.estimatedBytes" [max]="1048576"
+                  style="width: 100%;"></progress>
+        <div role="status" aria-live="polite" aria-atomic="true">
+          <p *ngIf="hasDocumentCapacityError" class="form-error">
+            A notícia excede o limite preventivo de armazenamento.
+            Reduza o tamanho das imagens ou remova conteúdo para continuar.
+          </p>
+          <p *ngIf="!hasDocumentCapacityError && size.estimatedBytes >= documentWarningLimit"
+             class="section-description">
+            A notícia está próxima do limite. Prefira imagens menores sem perder legibilidade.
+          </p>
+        </div>
+        <p class="section-description">
+          A estimativa considera os campos conhecidos. O Firestore confirma o limite real ao salvar.
+        </p>
+      </section>
       <!-- Feedback da persistência da notícia -->
       <div
         *ngIf="isSaving"

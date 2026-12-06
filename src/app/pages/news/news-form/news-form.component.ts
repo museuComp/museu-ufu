@@ -11,6 +11,10 @@ import { CdkDragDrop, DragDropModule, moveItemInArray } from '@angular/cdk/drag-
 import { FirestoreNewsService, NewsPost } from '../../../../core/services/firestore-news.service';
 import { MarkdownModule } from 'ngx-markdown';
 import { NavigationService } from '@app/services/navigation.service';
+import {
+  measureNewsDocument, NewsDocumentSize, exceedsNewsSafeLimit,
+  NEWS_DOCUMENT_SAFE_LIMIT, NEWS_DOCUMENT_WARNING_LIMIT
+} from './news-document-size';
 
 interface ContentItem {
   id: string;
@@ -72,10 +76,64 @@ export class NewsFormComponent implements OnInit, OnDestroy {
     );
   }
 
+  readonly documentSafeLimit = NEWS_DOCUMENT_SAFE_LIMIT;
+  readonly documentWarningLimit = NEWS_DOCUMENT_WARNING_LIMIT;
+
+  private documentSizeCache: {
+    key: Array<string | null>;
+    size: NewsDocumentSize;
+  } | null = null;
+
+  private buildNewsData(): NewsPost {
+    const formValue = this.newsForm.value;
+    return {
+      summary: {
+        title: formValue.summaryTitle ?? '',
+        description: formValue.summaryDescription ?? '',
+        category: formValue.category ?? '',
+        mainImage: formValue.mainImage ?? '',
+        writer: formValue.writer ?? '',
+      },
+      fullContent: this.fullContent.map(item => ({
+        type: item.type,
+        content: item.content ?? '',
+        imageSource: item.imageSource || '',
+        imageSourceLink: item.imageSourceLink || ''
+      }))
+    };
+  }
+
+  // Compara valores sem serializar ou recodificar Base64 em cada ciclo do Angular.
+  private measurePayload(news: NewsPost): NewsDocumentSize {
+    const { summary, fullContent } = news;
+    const documentId = this.isEditMode ? this.newsId : null;
+    const key = [documentId, summary.title, summary.description, summary.category,
+      summary.mainImage, summary.writer, ...fullContent.flatMap(item => [
+        item.type, item.content, item.imageSource || '', item.imageSourceLink || ''
+      ])];
+    const cached = this.documentSizeCache;
+    if (cached && cached.key.length === key.length &&
+        key.every((value, index) => value === cached.key[index])) {
+      return cached.size;
+    }
+    const size = measureNewsDocument(news, documentId ?? undefined);
+    this.documentSizeCache = { key, size };
+    return size;
+  }
+
+  get documentSize(): NewsDocumentSize {
+    return this.measurePayload(this.buildNewsData());
+  }
+
+  get hasDocumentCapacityError(): boolean {
+    return exceedsNewsSafeLimit(this.documentSize);
+  }
+
   // O template usa as mesmas condições verificadas na persistência.
   get canSubmit(): boolean {
     return this.newsForm.valid && !this.isSaving && !this.saveCompleted &&
-      !this.isProcessingImages && !this.hasImageValidationErrors;
+      !this.isProcessingImages && !this.hasImageValidationErrors &&
+      !this.hasDocumentCapacityError;
   }
 
   categories = [
@@ -167,27 +225,15 @@ export class NewsFormComponent implements OnInit, OnDestroy {
       return;
     }
 
-    this.isSaving = true;
-
-    const formValue = this.newsForm.value;
-
     try {
-      const newsData: NewsPost = {
-        summary: {
-          title: formValue.summaryTitle,
-          description: formValue.summaryDescription,
-          category: formValue.category,
-          mainImage: formValue.mainImage,
-          writer: formValue.writer,
-        },
-        fullContent: this.fullContent.map(item => ({
-          type: item.type,
-          content: item.content,
-          imageSource: item.imageSource || '',
-          imageSourceLink: item.imageSourceLink || ''
-        }))
-      };
+      const newsData = this.buildNewsData();
+      // Valida o mesmo objeto que será enviado; não depende do botão desabilitado.
+      if (exceedsNewsSafeLimit(this.measurePayload(newsData))) {
+        this.newsForm.markAllAsTouched();
+        return;
+      }
 
+      this.isSaving = true;
       // Aguarda a confirmação da persistência.
       if (this.isEditMode && this.newsId) {
         await this.firestoreNewsService.updateNews(
