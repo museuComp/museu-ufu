@@ -1,3 +1,4 @@
+import { ViewportScroller } from '@angular/common';
 import { ChangeDetectionStrategy, Component, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router } from '@angular/router';
@@ -11,7 +12,7 @@ const HIDDEN_SECTIONS = ['suggestions', 'login', 'dashboard'];
 
 /**
  * Componente SuggestionButtonComponent exibe o botão flutuante de sugestões em todas as páginas.
- * Ao clicar, abre o formulário de sugestões com a página atual já selecionada.
+ * Ao clicar, abre o formulário de sugestões no topo, com a página atual já selecionada.
  * @example
  * <app-suggestion-button></app-suggestion-button>
  * @standalone
@@ -27,6 +28,7 @@ const HIDDEN_SECTIONS = ['suggestions', 'login', 'dashboard'];
 export class SuggestionButtonComponent {
   private readonly router = inject(Router);
   private readonly nav = inject(NavigationService);
+  private readonly scroller = inject(ViewportScroller);
 
   /** Acompanha a navegação para esconder o botão nas seções em que ele não faz sentido. */
   readonly isVisible = toSignal(
@@ -41,10 +43,17 @@ export class SuggestionButtonComponent {
     { initialValue: false },
   );
 
-  /** Abre o formulário informando a página de origem pelo parâmetro page da URL. */
+  /**
+   * Abre o formulário informando a página de origem pelo parâmetro page da URL.
+   * O roteador mantém a rolagem da página anterior, então volta ao topo quando a navegação termina.
+   */
   openSuggestions(): void {
-    this.router.navigate([this.nav.route('suggestions')], {
-      queryParams: { page: pageFromUrl(this.router.url) },
-    });
+    this.router
+      .navigate([this.nav.route('suggestions')], {
+        queryParams: { page: pageFromUrl(this.router.url) },
+      })
+      .then(navigated => {
+        if (navigated) this.scroller.scrollToPosition([0, 0]);
+      });
   }
 }
