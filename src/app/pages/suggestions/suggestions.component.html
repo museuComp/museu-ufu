@@ -12,20 +12,16 @@
     </div>
   } @else {
     <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
+      <!-- O asterisco já marca os campos obrigatórios; as mensagens abaixo dos campos tratam só do formato. -->
       <mat-form-field appearance="outline">
         <mat-label>{{ t('suggestions.name') }}</mat-label>
         <input matInput formControlName="name" autocomplete="name" [maxlength]="limits.nameMax" required>
-        @if (form.controls.name.hasError('required')) {
-          <mat-error>{{ t('suggestions.required') }}</mat-error>
-        }
       </mat-form-field>
 
       <mat-form-field appearance="outline">
         <mat-label>{{ t('suggestions.email') }}</mat-label>
         <input matInput type="email" formControlName="email" autocomplete="email" required>
-        @if (form.controls.email.hasError('required')) {
-          <mat-error>{{ t('suggestions.required') }}</mat-error>
-        } @else if (form.controls.email.hasError('email')) {
+        @if (form.controls.email.hasError('email')) {
           <mat-error>{{ t('suggestions.invalidEmail') }}</mat-error>
         }
       </mat-form-field>
@@ -34,9 +30,7 @@
       <mat-form-field appearance="outline">
         <mat-label>{{ t('suggestions.phone') }}</mat-label>
         <input matInput type="tel" formControlName="phone" autocomplete="tel" inputmode="tel" required>
-        @if (form.controls.phone.hasError('required')) {
-          <mat-error>{{ t('suggestions.required') }}</mat-error>
-        } @else if (form.controls.phone.hasError('invalidPhone')) {
+        @if (form.controls.phone.hasError('invalidPhone')) {
           <mat-error>{{ t('suggestions.invalidPhone') }}</mat-error>
         }
       </mat-form-field>
@@ -54,9 +48,7 @@
             <mat-option [value]="page.value">{{ page.label }}</mat-option>
           }
         </mat-autocomplete>
-        @if (form.controls.page.hasError('required')) {
-          <mat-error>{{ t('suggestions.required') }}</mat-error>
-        } @else if (form.controls.page.hasError('invalidPage')) {
+        @if (!form.controls.page.hasError('required') && form.controls.page.hasError('invalidPage')) {
           <mat-error>{{ t('suggestions.invalidPage') }}</mat-error>
         }
       </mat-form-field>
@@ -66,9 +58,7 @@
         <textarea matInput formControlName="message" rows="6" required
           [maxlength]="limits.messageMax" [placeholder]="t('suggestions.messagePlaceholder')"></textarea>
         <mat-hint align="end">{{ messageLength().length }} / {{ limits.messageMax }}</mat-hint>
-        @if (form.controls.message.hasError('required')) {
-          <mat-error>{{ t('suggestions.required') }}</mat-error>
-        } @else if (form.controls.message.hasError('minlength')) {
+        @if (form.controls.message.hasError('minlength')) {
           <mat-error>{{ t('suggestions.minLength', { min: limits.messageMin }) }}</mat-error>
         }
       </mat-form-field>

@@ -83,7 +83,6 @@
         "imageSelect": "Choose image",
         "imageRemove": "Remove image",
         "imagePreviewAlt": "Preview of the attached image",
-        "required": "Required field.",
         "invalidEmail": "Invalid e-mail format.",
         "invalidPhone": "Invalid phone number format.",
         "invalidPage": "Choose a page from the list.",
