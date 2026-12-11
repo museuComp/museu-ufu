@@ -35,6 +35,7 @@ export const SUGGESTION_LIMITS = {
 export interface SuggestionForm {
   name: string;
   email: string;
+  /** Telefone opcional; chega vazio quando o visitante não informa. */
   phone: string;
   page: SuggestionPage;
   message: string;

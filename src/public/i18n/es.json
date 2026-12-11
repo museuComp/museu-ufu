@@ -75,7 +75,7 @@
         "namePlaceholder": "Luke Skywalker",
         "email": "Correo electrónico",
         "emailPlaceholder": "luke@exemplo.com",
-        "phone": "Teléfono de contacto",
+        "phone": "Teléfono de contacto (opcional)",
         "phonePlaceholder": "(34)94002-8922",
         "page": "Página",
         "generalPage": "General / Otra",

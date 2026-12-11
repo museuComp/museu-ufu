@@ -32,7 +32,7 @@ function suggestionPageValidator(control: AbstractControl): ValidationErrors | n
 
 /**
  * Aceita números, espaços, parênteses, hífen, ponto e o + do DDI, com a quantidade de dígitos dos limites.
- * O campo vazio fica a cargo do Validators.required.
+ * O telefone é opcional, então o campo vazio é aceito.
  */
 function phoneValidator(control: AbstractControl): ValidationErrors | null {
   const value: string = control.value ?? '';
@@ -62,7 +62,7 @@ function normalize(text: string): string {
 
 /**
  * Componente SuggestionsComponent exibe o formulário de sugestões de melhoria do site.
- * O visitante informa nome, e-mail, telefone, a página relacionada, o texto e uma imagem opcional.
+ * O visitante informa nome, e-mail, a página relacionada e o texto, e pode incluir telefone e imagem.
  * @standalone
  */
 @Component({
@@ -103,7 +103,7 @@ export class SuggestionsComponent {
   readonly form = this.fb.group({
     name: ['', [Validators.required, Validators.maxLength(SUGGESTION_LIMITS.nameMax)]],
     email: ['', [Validators.required, Validators.email]],
-    phone: ['', [Validators.required, phoneValidator]],
+    phone: ['', phoneValidator],
     page: ['general' as SuggestionPage | string, [Validators.required, suggestionPageValidator]],
     message: ['', [
       Validators.required,

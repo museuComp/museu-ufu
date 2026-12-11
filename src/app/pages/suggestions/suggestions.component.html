@@ -29,10 +29,10 @@
         }
       </mat-form-field>
 
-      <!-- Telefone para contato, obrigatório como no formulário de doações. -->
+      <!-- Telefone opcional; quando preenchido, o formato é validado. -->
       <mat-form-field appearance="outline">
         <mat-label>{{ t('suggestions.phone') }}</mat-label>
-        <input matInput type="tel" formControlName="phone" autocomplete="tel" inputmode="tel" required
+        <input matInput type="tel" formControlName="phone" autocomplete="tel" inputmode="tel"
           [placeholder]="t('suggestions.phonePlaceholder')">
         @if (form.controls.phone.hasError('invalidPhone')) {
           <mat-error>{{ t('suggestions.invalidPhone') }}</mat-error>
