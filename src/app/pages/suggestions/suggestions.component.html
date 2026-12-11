@@ -13,14 +13,17 @@
   } @else {
     <form [formGroup]="form" (ngSubmit)="onSubmit()" novalidate>
       <!-- O asterisco já marca os campos obrigatórios; as mensagens abaixo dos campos tratam só do formato. -->
+      <!-- Exemplos de nome, e-mail e telefone em referência a Star Wars. -->
       <mat-form-field appearance="outline">
         <mat-label>{{ t('suggestions.name') }}</mat-label>
-        <input matInput formControlName="name" autocomplete="name" [maxlength]="limits.nameMax" required>
+        <input matInput formControlName="name" autocomplete="name" [maxlength]="limits.nameMax" required
+          [placeholder]="t('suggestions.namePlaceholder')">
       </mat-form-field>
 
       <mat-form-field appearance="outline">
         <mat-label>{{ t('suggestions.email') }}</mat-label>
-        <input matInput type="email" formControlName="email" autocomplete="email" required>
+        <input matInput type="email" formControlName="email" autocomplete="email" required
+          [placeholder]="t('suggestions.emailPlaceholder')">
         @if (form.controls.email.hasError('email')) {
           <mat-error>{{ t('suggestions.invalidEmail') }}</mat-error>
         }
@@ -29,7 +32,8 @@
       <!-- Telefone para contato, obrigatório como no formulário de doações. -->
       <mat-form-field appearance="outline">
         <mat-label>{{ t('suggestions.phone') }}</mat-label>
-        <input matInput type="tel" formControlName="phone" autocomplete="tel" inputmode="tel" required>
+        <input matInput type="tel" formControlName="phone" autocomplete="tel" inputmode="tel" required
+          [placeholder]="t('suggestions.phonePlaceholder')">
         @if (form.controls.phone.hasError('invalidPhone')) {
           <mat-error>{{ t('suggestions.invalidPhone') }}</mat-error>
         }
