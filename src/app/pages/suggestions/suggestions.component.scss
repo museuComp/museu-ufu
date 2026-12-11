@@ -5,6 +5,7 @@
   --form-label-color: #555555;
   --form-background-color: #ffffff;
   --form-border-radius: 8px;
+  --form-error-color: #d32f2f;
   display: block;
 }
 
@@ -96,7 +97,7 @@ mat-form-field {
 }
 
 .image-error {
-  color: #d32f2f;
+  color: var(--form-error-color);
 }
 
 button i {
@@ -149,6 +150,24 @@ button i {
   }
 }
 
+/* Campo com erro em vermelho; vem depois do foco para continuar vermelho enquanto é corrigido. */
+:host ::ng-deep .mat-mdc-form-field.mat-form-field-invalid {
+  .mdc-notched-outline__leading,
+  .mdc-notched-outline__notch,
+  .mdc-notched-outline__trailing {
+    border-width: 2px !important;
+    border-color: var(--form-error-color) !important;
+  }
+
+  .mdc-floating-label {
+    color: var(--form-error-color) !important;
+  }
+}
+
+:host ::ng-deep .mat-mdc-form-field-error {
+  color: var(--form-error-color);
+}
+
 :host ::ng-deep .mat-mdc-form-field .mdc-text-field__input {
   padding-left: 10px !important;
 }
@@ -187,6 +206,9 @@ button i {
 
 /* Cores do modo de alto contraste, seguindo o formulário de doações. */
 :host-context(.high-contrast) {
+  /* O vermelho claro mantém os erros legíveis sobre o fundo preto. */
+  --form-error-color: #ff8a80;
+
   .suggestions-container {
     border: 2px solid #ffc107;
     background-color: #000000;
@@ -222,6 +244,19 @@ button i {
   .mdc-text-field__input,
   .mat-mdc-select-value {
     color: #ffffff !important;
+  }
+
+  /* Sem esta regra, o contorno amarelo acima cobriria o vermelho do erro. */
+  &.mat-form-field-invalid {
+    .mdc-notched-outline__leading,
+    .mdc-notched-outline__notch,
+    .mdc-notched-outline__trailing {
+      border-color: var(--form-error-color) !important;
+    }
+
+    .mdc-floating-label {
+      color: var(--form-error-color) !important;
+    }
   }
 
   /* Uma regra global deixa o placeholder sempre visível; aqui ele só aparece com o campo em foco. */

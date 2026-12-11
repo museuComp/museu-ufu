@@ -1,6 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, DestroyRef, effect, ElementRef, inject, signal, viewChild } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
-import { AbstractControl, FormBuilder, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
+import { AbstractControl, FormBuilder, FormGroupDirective, NgForm, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
+import { ErrorStateMatcher } from '@angular/material/core';
 import { MatAutocompleteModule } from '@angular/material/autocomplete';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
@@ -42,6 +43,18 @@ function phoneValidator(control: AbstractControl): ValidationErrors | null {
   return validChars && validLength ? null : { invalidPhone: true };
 }
 
+/**
+ * Define quando o campo fica vermelho: o campo vazio só depois de uma tentativa de envio,
+ * para não marcar quem apenas passou por ele; erros de formato logo ao sair do campo.
+ */
+class SuggestionErrorStateMatcher implements ErrorStateMatcher {
+  isErrorState(control: AbstractControl | null, form: FormGroupDirective | NgForm | null): boolean {
+    if (!control?.invalid) return false;
+    if (form?.submitted) return true;
+    return control.touched && !control.hasError('required');
+  }
+}
+
 /** Remove acentos e maiúsculas para o filtro encontrar "noticias" em "Notícias". */
 function normalize(text: string): string {
   return text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
@@ -67,12 +80,14 @@ function normalize(text: string): string {
   templateUrl: './suggestions.component.html',
   styleUrl: './suggestions.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  providers: [{ provide: ErrorStateMatcher, useClass: SuggestionErrorStateMatcher }],
 })
 export class SuggestionsComponent {
   private readonly fb = inject(FormBuilder).nonNullable;
   private readonly snackBar = inject(MatSnackBar);
   private readonly transloco = inject(TranslocoService);
   private readonly route = inject(ActivatedRoute);
+  private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   /** Campo de arquivo nativo, limpo ao remover a imagem para permitir escolher a mesma de novo. */
   private readonly fileInput = viewChild<ElementRef<HTMLInputElement>>('fileInput');
 
@@ -178,6 +193,7 @@ export class SuggestionsComponent {
     if (this.form.invalid) {
       // Exibe os erros de todos os campos de uma vez, inclusive os que não foram tocados.
       this.form.markAllAsTouched();
+      this.focusFirstInvalid();
       this.snackBar.open(this.transloco.translate('suggestions.invalidForm'), 'OK', { duration: 3000 });
       return;
     }
@@ -207,6 +223,18 @@ export class SuggestionsComponent {
    */
   private send(data: SuggestionForm): Promise<void> {
     return Promise.resolve();
+  }
+
+  /**
+   * Leva o visitante ao primeiro campo com problema, seguindo a ordem do formulário,
+   * para que ele saiba o que falta sem procurar; também orienta quem usa leitor de tela.
+   */
+  private focusFirstInvalid(): void {
+    const name = Object.entries(this.form.controls).find(([, control]) => control.invalid)?.[0];
+    const field = name && this.host.nativeElement.querySelector<HTMLElement>(`[formControlName="${name}"]`);
+    if (!field) return;
+    field.scrollIntoView({ block: 'center' });
+    field.focus({ preventScroll: true });
   }
 
   private revokePreview(): void {
