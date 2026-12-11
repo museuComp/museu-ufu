@@ -22,6 +22,9 @@ export const SUGGESTION_PAGES = Object.keys(SUGGESTION_PAGE_LABELS) as Suggestio
 /** Limites do formulário compartilhados entre a validação e as mensagens exibidas. */
 export const SUGGESTION_LIMITS = {
   nameMax: 100,
+  /** Quantidade de dígitos aceita no telefone, com ou sem DDI e DDD. */
+  phoneMinDigits: 8,
+  phoneMaxDigits: 15,
   messageMin: 10,
   messageMax: 2000,
   imageMaxMb: 5,
@@ -32,6 +35,7 @@ export const SUGGESTION_LIMITS = {
 export interface SuggestionForm {
   name: string;
   email: string;
+  phone: string;
   page: SuggestionPage;
   message: string;
   /** Captura de tela ou imagem opcional que ilustra a sugestão. */

@@ -29,6 +29,19 @@ function suggestionPageValidator(control: AbstractControl): ValidationErrors | n
   return isSuggestionPage(control.value) ? null : { invalidPage: true };
 }
 
+/**
+ * Aceita números, espaços, parênteses, hífen, ponto e o + do DDI, com a quantidade de dígitos dos limites.
+ * O campo vazio fica a cargo do Validators.required.
+ */
+function phoneValidator(control: AbstractControl): ValidationErrors | null {
+  const value: string = control.value ?? '';
+  if (!value) return null;
+  const digits = value.replace(/\D/g, '').length;
+  const validChars = /^\+?[\d\s().-]+$/.test(value);
+  const validLength = digits >= SUGGESTION_LIMITS.phoneMinDigits && digits <= SUGGESTION_LIMITS.phoneMaxDigits;
+  return validChars && validLength ? null : { invalidPhone: true };
+}
+
 /** Remove acentos e maiúsculas para o filtro encontrar "noticias" em "Notícias". */
 function normalize(text: string): string {
   return text.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
@@ -36,7 +49,7 @@ function normalize(text: string): string {
 
 /**
  * Componente SuggestionsComponent exibe o formulário de sugestões de melhoria do site.
- * O visitante informa nome, e-mail, a página relacionada, o texto e uma imagem opcional.
+ * O visitante informa nome, e-mail, telefone, a página relacionada, o texto e uma imagem opcional.
  * @standalone
  */
 @Component({
@@ -75,6 +88,7 @@ export class SuggestionsComponent {
   readonly form = this.fb.group({
     name: ['', [Validators.required, Validators.maxLength(SUGGESTION_LIMITS.nameMax)]],
     email: ['', [Validators.required, Validators.email]],
+    phone: ['', [Validators.required, phoneValidator]],
     page: ['general' as SuggestionPage | string, [Validators.required, suggestionPageValidator]],
     message: ['', [
       Validators.required,

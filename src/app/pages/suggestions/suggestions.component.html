@@ -30,6 +30,17 @@
         }
       </mat-form-field>
 
+      <!-- Telefone para contato, obrigatório como no formulário de doações. -->
+      <mat-form-field appearance="outline">
+        <mat-label>{{ t('suggestions.phone') }}</mat-label>
+        <input matInput type="tel" formControlName="phone" autocomplete="tel" inputmode="tel" required>
+        @if (form.controls.phone.hasError('required')) {
+          <mat-error>{{ t('suggestions.required') }}</mat-error>
+        } @else if (form.controls.phone.hasError('invalidPhone')) {
+          <mat-error>{{ t('suggestions.invalidPhone') }}</mat-error>
+        }
+      </mat-form-field>
+
       <!-- A página chega pré-selecionada pelo botão de sugestão; digitar filtra a lista, que sempre abre embaixo. -->
       <mat-form-field appearance="outline">
         <mat-label>{{ t('suggestions.page') }}</mat-label>
