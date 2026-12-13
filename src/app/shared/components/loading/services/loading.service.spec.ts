@@ -1,4 +1,4 @@
-import { createServiceFactory, SpectatorService } from '@ngneat/spectator/jest';
+import { createServiceFactory, SpectatorService } from '@ngneat/spectator';
 import { LoadingService } from './loading.service';
 
 describe('LoadingService', () => {
