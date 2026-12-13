@@ -1,4 +1,3 @@
-
 name: CI Museu (Angular)
 
 on:
@@ -28,7 +27,7 @@ jobs:
         run: npm ci
 
       - name: Run tests
-        run: npm test -- --watch=false
+        run: npm test -- --watch=false --browsers=ChromeHeadless
 
       - name: Build
         run: npm run build -- --configuration production --base-href /
