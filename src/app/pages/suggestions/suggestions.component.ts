@@ -15,9 +15,9 @@ import {
   SUGGESTION_PAGE_LABELS,
   SUGGESTION_PAGES,
   isSuggestionPage,
-  SuggestionForm,
   SuggestionPage,
 } from '@shared/models/suggestion.model';
+import { SuggestionsService } from './suggestions.service';
 
 /** Etapas do envio usadas para alternar entre formulário, carregamento e agradecimento. */
 type SubmitStatus = 'idle' | 'submitting' | 'success' | 'error';
@@ -87,11 +87,13 @@ export class SuggestionsComponent {
   private readonly snackBar = inject(MatSnackBar);
   private readonly transloco = inject(TranslocoService);
   private readonly route = inject(ActivatedRoute);
+  private readonly suggestions = inject(SuggestionsService);
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   /** Campo de arquivo nativo, limpo ao remover a imagem para permitir escolher a mesma de novo. */
   private readonly fileInput = viewChild<ElementRef<HTMLInputElement>>('fileInput');
 
   readonly limits = SUGGESTION_LIMITS;
+  readonly configured = this.suggestions.configured;
   readonly acceptedTypes = SUGGESTION_LIMITS.imageTypes.join(', ');
 
   readonly status = signal<SubmitStatus>('idle');
@@ -190,6 +192,7 @@ export class SuggestionsComponent {
   }
 
   async onSubmit(): Promise<void> {
+    if (!this.configured || this.status() === 'submitting' || this.status() === 'success' || this.imageError()) return;
     if (this.form.invalid) {
       // Exibe os erros de todos os campos de uma vez, inclusive os que não foram tocados.
       this.form.markAllAsTouched();
@@ -199,13 +202,17 @@ export class SuggestionsComponent {
     }
 
     this.status.set('submitting');
+    this.form.disable({ emitEvent: false });
     try {
       // O validador da página garante que o valor é uma das chaves conhecidas.
       const values = this.form.getRawValue();
-      await this.send({ ...values, page: values.page as SuggestionPage, image: this.image() });
+      await this.suggestions.send({ ...values, page: values.page as SuggestionPage, image: this.image() });
+      this.removeImage();
       this.status.set('success');
     } catch {
       this.status.set('error');
+    } finally {
+      this.form.enable({ emitEvent: false });
     }
   }
 
@@ -215,14 +222,6 @@ export class SuggestionsComponent {
     this.form.reset({ page });
     this.removeImage();
     this.status.set('idle');
-  }
-
-  /**
-   * Ponto de integração com o backend de sugestões.
-   * TODO: enviar para o Firestore + Storage ou para o Formspree, quando a equipe decidir.
-   */
-  private send(data: SuggestionForm): Promise<void> {
-    return Promise.resolve();
   }
 
   /**
