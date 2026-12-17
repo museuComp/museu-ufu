@@ -8,16 +8,20 @@ import { SuggestionsService } from './suggestions.service';
 
 describe('SuggestionsComponent', () => {
   const fields = { name: 'Visitante', email: 'teste@example.org', message: 'Atualizar a foto.' };
-  let service: { configured: boolean; send: jasmine.Spy };
+  let service: { localPreview: boolean; configured: boolean; send: jasmine.Spy };
 
   beforeEach(() => {
-    service = { configured: true, send: jasmine.createSpy('send').and.resolveTo() };
+    service = { localPreview: false, configured: true, send: jasmine.createSpy('send').and.resolveTo() };
     TestBed.configureTestingModule({
       imports: [
         SuggestionsComponent,
         TranslocoTestingModule.forRoot({
-          langs: { en: {} },
-          translocoConfig: { defaultLang: 'en', missingHandler: { logMissingKey: false } },
+          langs: { en: { suggestions: {
+            successTitle: 'Thank you!',
+            previewText: 'Localhost test complete. No data was sent.',
+            successText: 'Your suggestion was sent successfully.',
+          } } },
+          translocoConfig: { availableLangs: ['en'], defaultLang: 'en', missingHandler: { logMissingKey: false } },
         }),
       ],
       providers: [
@@ -28,29 +32,64 @@ describe('SuggestionsComponent', () => {
     });
   });
 
-  it('desabilita o envio sem configuração', async () => {
+  it('mostra o agradecimento local e reabre o formulário vazio sem transmitir dados', async () => {
+    service.localPreview = true;
     service.configured = false;
     const fixture = TestBed.createComponent(SuggestionsComponent);
+    const component = fixture.componentInstance;
     fixture.detectChanges();
     await fixture.whenStable();
+    component.form.patchValue({ ...fields, phone: '34999999999' });
+    const input: HTMLInputElement = fixture.nativeElement.querySelector('input[type="file"]');
+    const files = new DataTransfer();
+    files.items.add(new File(['imagem'], 'foto.png', { type: 'image/png' }));
+    input.files = files.files;
+    input.dispatchEvent(new Event('change'));
     fixture.detectChanges();
-    expect(fixture.nativeElement.querySelector('button[type="submit"]').disabled).toBe(true);
-    fixture.componentInstance.form.patchValue(fields);
-    await fixture.componentInstance.onSubmit();
+    const button: HTMLButtonElement = fixture.nativeElement.querySelector('button[type="submit"]');
+    expect(button.disabled).toBe(false);
+    expect(component.imagePreview()).toBeTruthy();
+    button.click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(component.form.getRawValue()).toEqual({ name: '', email: '', phone: '', page: 'general', message: '' });
+    expect(component.image()).toBeNull();
+    expect(component.imagePreview()).toBeNull();
+    expect(input.value).toBe('');
+    expect(component.status()).toBe('preview');
+    const panel = fixture.nativeElement.querySelector('[role="status"]');
+    expect(panel.querySelector('h2').textContent).toBe('Thank you!');
+    expect(panel.querySelector('p').textContent).toContain('No data was sent.');
+    expect(fixture.nativeElement.querySelector('form')).toBeNull();
+    panel.querySelector('button').click();
+    fixture.detectChanges();
+    expect(component.status()).toBe('idle');
+    expect(fixture.nativeElement.querySelector('form')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('.submission-message, .ng-submitted, .mat-form-field-invalid')).toBeNull();
     expect(service.send).not.toHaveBeenCalled();
   });
 
-  it('envia uma única vez e mantém a página de origem ao reiniciar', async () => {
-    const component = TestBed.createComponent(SuggestionsComponent).componentInstance;
+  it('mostra o agradecimento só após a confirmação e mantém a página de origem ao reiniciar', async () => {
+    const fixture = TestBed.createComponent(SuggestionsComponent);
+    const component = fixture.componentInstance;
+    fixture.detectChanges();
+    await fixture.whenStable();
     component.form.patchValue(fields);
     const first = component.onSubmit();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.submission-message.success')).toBeNull();
     expect(component.form.disabled).toBe(true);
     await component.onSubmit();
     await first;
     expect(service.send).toHaveBeenCalledTimes(1);
     expect(service.send).toHaveBeenCalledWith({ ...fields, phone: '', page: 'news', image: null });
     expect(component.status()).toBe('success');
-    component.newSuggestion();
+    fixture.detectChanges();
+    const panel = fixture.nativeElement.querySelector('.submission-message.success');
+    expect(panel.querySelector('p').textContent).toBe('Your suggestion was sent successfully.');
+    panel.querySelector('button').click();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('form')).not.toBeNull();
     expect(component.form.controls.message.value).toBe('');
     expect(component.form.controls.page.value).toBe('news');
   });

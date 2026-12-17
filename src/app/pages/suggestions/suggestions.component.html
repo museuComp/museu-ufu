@@ -3,15 +3,10 @@
   <h1 id="suggestions-title">{{ t('suggestions.title') }}</h1>
   <p class="form-description">{{ t('suggestions.description') }}</p>
 
-  @if (!configured) {
-    <p class="submission-message error" role="status">{{ t('suggestions.unavailable') }}</p>
-  }
-
-  @if (status() === 'success') {
-    <!-- Mensagem anunciada aos leitores de tela assim que o envio é concluído. -->
-    <div class="submission-message success" role="status" aria-live="polite">
+  @if (status() === 'success' || status() === 'preview') {
+    <div #feedback class="submission-message success" role="status" aria-live="polite">
       <h2>{{ t('suggestions.successTitle') }}</h2>
-      <p>{{ t('suggestions.successText') }}</p>
+      <p>{{ t(status() === 'preview' ? 'suggestions.previewText' : 'suggestions.successText') }}</p>
       <button mat-stroked-button type="button" (click)="newSuggestion()">{{ t('suggestions.newSuggestion') }}</button>
     </div>
   } @else {
@@ -106,7 +101,8 @@
       }
 
       <div class="form-actions">
-        <button mat-raised-button color="primary" type="submit" [disabled]="!configured || status() === 'submitting' || !!imageError()">
+        <button mat-raised-button color="primary" type="submit"
+          [disabled]="!localPreview && (!configured || status() === 'submitting' || !!imageError())">
           {{ status() === 'submitting' ? t('suggestions.submitting') : t('suggestions.submit') }}
         </button>
       </div>

@@ -20,7 +20,7 @@ import {
 import { SuggestionsService } from './suggestions.service';
 
 /** Etapas do envio usadas para alternar entre formulário, carregamento e agradecimento. */
-type SubmitStatus = 'idle' | 'submitting' | 'success' | 'error';
+type SubmitStatus = 'idle' | 'submitting' | 'success' | 'preview' | 'error';
 
 /** Erro de validação da imagem anexada, traduzido pela chave suggestions.<erro>. */
 type ImageError = 'imageType' | 'imageSize' | null;
@@ -91,9 +91,11 @@ export class SuggestionsComponent {
   private readonly host = inject<ElementRef<HTMLElement>>(ElementRef);
   /** Campo de arquivo nativo, limpo ao remover a imagem para permitir escolher a mesma de novo. */
   private readonly fileInput = viewChild<ElementRef<HTMLInputElement>>('fileInput');
+  private readonly feedback = viewChild<ElementRef<HTMLElement>>('feedback');
 
   readonly limits = SUGGESTION_LIMITS;
   readonly configured = this.suggestions.configured;
+  readonly localPreview = this.suggestions.localPreview;
   readonly acceptedTypes = SUGGESTION_LIMITS.imageTypes.join(', ');
 
   readonly status = signal<SubmitStatus>('idle');
@@ -145,6 +147,9 @@ export class SuggestionsComponent {
     this.pageOptions().find(option => option.value === value)?.label ?? value ?? '';
 
   constructor() {
+    // O formulário é mais alto que o agradecimento, que pode ficar fora da tela após o clique.
+    effect(() => this.feedback()?.nativeElement.scrollIntoView({ block: 'nearest' }));
+
     // Libera a pré-visualização da memória quando o visitante sai da página.
     inject(DestroyRef).onDestroy(() => this.revokePreview());
 
@@ -192,6 +197,12 @@ export class SuggestionsComponent {
   }
 
   async onSubmit(): Promise<void> {
+    if (this.localPreview) {
+      this.form.reset();
+      this.removeImage();
+      this.status.set('preview');
+      return;
+    }
     if (!this.configured || this.status() === 'submitting' || this.status() === 'success' || this.imageError()) return;
     if (this.form.invalid) {
       // Exibe os erros de todos os campos de uma vez, inclusive os que não foram tocados.
