@@ -85,6 +85,8 @@
         "imageHint": "PNG, JPG o WEBP de hasta {{ size }} MB. Una captura de pantalla ayuda a entender la sugerencia.",
         "imageSelect": "Elegir imagen",
         "imageRemove": "Quitar imagen",
+        "continueWithoutImage": "Continuar sin imagen",
+        "unavailable": "El envío de sugerencias no está disponible temporalmente.",
         "imagePreviewAlt": "Vista previa de la imagen adjunta",
         "invalidEmail": "Formato de correo electrónico no válido.",
         "invalidPhone": "Formato de teléfono no válido.",
