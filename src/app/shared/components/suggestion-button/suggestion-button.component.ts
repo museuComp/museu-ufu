@@ -37,7 +37,7 @@ export class SuggestionButtonComponent {
       startWith(null),
       map(() => {
         const section = this.router.url.split(/[?#]/)[0].split('/').filter(Boolean)[1];
-        return !HIDDEN_SECTIONS.includes(section);
+        return this.nav.showSuggestions && !HIDDEN_SECTIONS.includes(section);
       }),
     ),
     { initialValue: false },
