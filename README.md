@@ -25,7 +25,7 @@ O Museu Virtual foi criado com o objetivo de resgatar, organizar e compartilhar 
 - **Jogos Educativos:** Quizzes e jogos da memória para engajamento do público.
 - **Notícias e Eventos:** Seção para divulgação de novidades relacionadas ao museu.
 - **Formulário de Doação:** Canal para a comunidade contribuir com o acervo.
-- **[Sugestões de melhoria](docs/sugestoes.md)** — Configuração do Formspree e do Firebase Storage para receber sugestões com imagem.
+- **[Sugestões de Melhoria](docs/sugestoes.md):** Formulário para enviar sugestões sobre o site com imagem opcional.
 
 ---
 
