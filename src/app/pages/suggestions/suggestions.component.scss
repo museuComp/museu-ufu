@@ -188,11 +188,27 @@ button i {
   text-align: center;
 
   &.success {
-    border: 1px solid #c3e6cb;
-    background-color: #e8f5e9;
+    margin-top: 30px;
+    padding: 30px;
+    border: 1px solid #e9ecef;
+    border-left: 6px solid #22c55e;
+    background-color: #f0fdf4;
 
     h2 {
-      color: #2e7d32;
+      margin-top: 0;
+      color: #166534;
+      font-size: 1.8rem;
+    }
+
+    p {
+      color: #15803d;
+      font-size: 1.1rem;
+    }
+
+    button {
+      margin-top: 20px;
+      border-radius: var(--form-border-radius);
+      font-weight: 600;
     }
   }
 
@@ -208,6 +224,15 @@ button i {
 :host-context(.high-contrast) {
   /* O vermelho claro mantém os erros legíveis sobre o fundo preto. */
   --form-error-color: #ff8a80;
+
+  .submission-message.success {
+    border: 2px solid #ffc107;
+    background-color: #000000;
+
+    h2, p {
+      color: #ffc107;
+    }
+  }
 
   .suggestions-container {
     border: 2px solid #ffc107;
@@ -267,6 +292,16 @@ button i {
 
 /* Reduz os espaçamentos em telas pequenas. */
 @media (max-width: 767.98px) {
+  .submission-message.success {
+    padding: 24px 12px;
+
+    button {
+      height: auto;
+      min-height: 40px;
+      white-space: normal;
+    }
+  }
+
   .suggestions-container {
     padding: 24px 16px;
 
