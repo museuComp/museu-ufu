@@ -31,7 +31,7 @@ export const SUGGESTION_LIMITS = {
   imageTypes: ['image/png', 'image/jpeg', 'image/webp'],
 } as const;
 
-/** Dados enviados pelo visitante; é o contrato que o backend de sugestões vai receber. */
+/** Dados do formulário antes de separar a imagem dos campos enviados ao Formspree. */
 export interface SuggestionForm {
   name: string;
   email: string;

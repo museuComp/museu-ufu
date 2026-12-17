@@ -1,3 +1,4 @@
 export const env = {
+    SUGGESTIONS_FORMSPREE_ENDPOINT: '',
     API_KEY_FIRESTORE_VIDEOS: "AIzaSyASFUUSRRgLLbS75prRo7GOnwriPT2I_cg"
 }
