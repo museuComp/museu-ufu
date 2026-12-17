@@ -3,15 +3,17 @@ import { inject, Injectable } from '@angular/core';
 import { firstValueFrom, timeout } from 'rxjs';
 import { KEY_HIDE_NOTIFICATION } from '@core/interceptors/global-http.interceptor';
 import { SuggestionForm } from '@shared/models/suggestion.model';
-import { env } from '../../../../enviroment';
+import { SUGGESTIONS_CONFIG } from '@shared/suggestions.config';
 import { SuggestionImageStorage } from './suggestion-image-storage.service';
 
 @Injectable({ providedIn: 'root' })
 export class SuggestionsService {
   private readonly http = inject(HttpClient);
   private readonly images = inject(SuggestionImageStorage);
-  private readonly endpoint = env.SUGGESTIONS_FORMSPREE_ENDPOINT.trim();
-  readonly configured = /^https:\/\/formspree\.io\/f\/[a-zA-Z0-9_-]+$/.test(this.endpoint);
+  private readonly config = inject(SUGGESTIONS_CONFIG);
+  private readonly endpoint = this.config.endpoint;
+  readonly localPreview = this.config.localPreview;
+  readonly configured = !!this.endpoint;
 
   async send({ image, ...fields }: SuggestionForm): Promise<void> {
     if (!this.configured) throw new Error('Endpoint de sugestões não configurado.');

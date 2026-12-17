@@ -4,13 +4,13 @@ import { fakeAsync, flushMicrotasks, TestBed } from '@angular/core/testing';
 import { globalInterceptor } from '@core/interceptors/global-http.interceptor';
 import { SuggestionForm } from '@shared/models/suggestion.model';
 import { StorageReference } from 'firebase/storage';
-import { env } from '../../../../enviroment';
+import { SUGGESTIONS_CONFIG } from '@shared/suggestions.config';
 import { SuggestionImageStorage } from './suggestion-image-storage.service';
 import { SuggestionsService } from './suggestions.service';
 
 describe('SuggestionsService', () => {
   const endpoint = 'https://formspree.io/f/test';
-  const originalEndpoint = env.SUGGESTIONS_FORMSPREE_ENDPOINT;
+  const config = { visible: true, endpoint };
   const fields: Omit<SuggestionForm, 'image'> = {
     name: 'Visitante', email: 'visitante@example.org', phone: '', page: 'news', message: 'Revisar a legenda.',
   };
@@ -21,7 +21,7 @@ describe('SuggestionsService', () => {
   let images: jasmine.SpyObj<SuggestionImageStorage>;
 
   beforeEach(() => {
-    env.SUGGESTIONS_FORMSPREE_ENDPOINT = endpoint;
+    config.endpoint = endpoint;
     images = jasmine.createSpyObj('SuggestionImageStorage', ['upload', 'getUrl', 'remove']);
     images.upload.and.resolveTo(file);
     images.getUrl.and.resolveTo(imageUrl);
@@ -30,6 +30,7 @@ describe('SuggestionsService', () => {
       providers: [
         provideHttpClient(withInterceptors([globalInterceptor])),
         provideHttpClientTesting(),
+        { provide: SUGGESTIONS_CONFIG, useValue: config },
         { provide: SuggestionImageStorage, useValue: images },
       ],
     });
@@ -37,12 +38,11 @@ describe('SuggestionsService', () => {
   });
 
   afterEach(() => {
-    env.SUGGESTIONS_FORMSPREE_ENDPOINT = originalEndpoint;
     http.verify();
   });
 
   it('impede o upload quando falta o endpoint', async () => {
-    env.SUGGESTIONS_FORMSPREE_ENDPOINT = '';
+    config.endpoint = null;
     const service = TestBed.inject(SuggestionsService);
     expect(service.configured).toBe(false);
     await expectAsync(service.send({ ...fields, image })).toBeRejected();
