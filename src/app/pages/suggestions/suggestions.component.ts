@@ -17,10 +17,10 @@ import {
   isSuggestionPage,
   SuggestionPage,
 } from '@shared/models/suggestion.model';
-import { SuggestionsService } from './suggestions.service';
+import { SuggestionsService, SuggestionUploadError } from './suggestions.service';
 
 /** Etapas do envio usadas para alternar entre formulário, carregamento e agradecimento. */
-type SubmitStatus = 'idle' | 'submitting' | 'success' | 'preview' | 'error';
+type SubmitStatus = 'idle' | 'submitting' | 'success' | 'preview' | 'error' | 'uploadError';
 
 /** Erro de validação da imagem anexada, traduzido pela chave suggestions.<erro>. */
 type ImageError = 'imageType' | 'imageSize' | null;
@@ -188,12 +188,19 @@ export class SuggestionsComponent {
 
   /** Descarta a imagem anexada e limpa o campo de arquivo. */
   removeImage(): void {
+    if (this.status() === 'uploadError') this.status.set('idle');
     this.revokePreview();
     this.image.set(null);
     this.imagePreview.set(null);
     this.imageError.set(null);
     const input = this.fileInput()?.nativeElement;
     if (input) input.value = '';
+  }
+
+  /** Reenvia os dados sem anexo apenas quando o visitante escolhe essa opção. */
+  sendWithoutImage(): Promise<void> {
+    this.removeImage();
+    return this.onSubmit();
   }
 
   async onSubmit(): Promise<void> {
@@ -220,8 +227,8 @@ export class SuggestionsComponent {
       await this.suggestions.send({ ...values, page: values.page as SuggestionPage, image: this.image() });
       this.removeImage();
       this.status.set('success');
-    } catch {
-      this.status.set('error');
+    } catch (error) {
+      this.status.set(error instanceof SuggestionUploadError ? 'uploadError' : 'error');
     } finally {
       this.form.enable({ emitEvent: false });
     }

@@ -96,7 +96,10 @@
         }
       </div>
 
-      @if (status() === 'error') {
+      @if (status() === 'uploadError') {
+        <p class="submission-message error" role="alert">{{ t('suggestions.uploadError') }}</p>
+        <button mat-stroked-button type="button" (click)="sendWithoutImage()">{{ t('suggestions.sendWithoutImage') }}</button>
+      } @else if (status() === 'error') {
         <p class="submission-message error" role="alert">{{ t('suggestions.errorText') }}</p>
       }
 

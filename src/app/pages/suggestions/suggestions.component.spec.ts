@@ -4,7 +4,7 @@ import { ActivatedRoute, convertToParamMap } from '@angular/router';
 import { TranslocoTestingModule } from '@jsverse/transloco';
 import { of } from 'rxjs';
 import { SuggestionsComponent } from './suggestions.component';
-import { SuggestionsService } from './suggestions.service';
+import { SuggestionsService, SuggestionUploadError } from './suggestions.service';
 
 describe('SuggestionsComponent', () => {
   const fields = { name: 'Visitante', email: 'teste@example.org', message: 'Atualizar a foto.' };
@@ -109,6 +109,22 @@ describe('SuggestionsComponent', () => {
     component.removeImage();
     await component.onSubmit();
     expect(service.send).toHaveBeenCalledTimes(1);
+  });
+
+  it('permite enviar sem imagem após falha de upload sem perder os campos', async () => {
+    const component = TestBed.createComponent(SuggestionsComponent).componentInstance;
+    const image = new File(['imagem'], 'teste.png', { type: 'image/png' });
+    service.send.and.rejectWith(new SuggestionUploadError());
+    component.form.patchValue(fields);
+    component.image.set(image);
+    await component.onSubmit();
+    expect(component.status()).toBe('uploadError');
+    expect(component.image()).toBe(image);
+    expect(service.send).toHaveBeenCalledTimes(1);
+    service.send.and.resolveTo();
+    await component.sendWithoutImage();
+    expect(service.send.calls.mostRecent().args[0]).toEqual({ ...fields, phone: '', page: 'news', image: null });
+    expect(component.status()).toBe('success');
   });
 
   it('mantém os dados e o anexo para nova tentativa se o envio falhar', async () => {

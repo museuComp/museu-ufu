@@ -86,6 +86,8 @@
         "imageSelect": "Elegir imagen",
         "imageRemove": "Quitar imagen",
         "continueWithoutImage": "Continuar sin imagen",
+        "uploadError": "No se pudo subir la imagen. Inténtalo de nuevo o envía la sugerencia sin ella.",
+        "sendWithoutImage": "Enviar sin imagen",
         "imagePreviewAlt": "Vista previa de la imagen adjunta",
         "invalidEmail": "Formato de correo electrónico no válido.",
         "invalidPhone": "Formato de teléfono no válido.",
