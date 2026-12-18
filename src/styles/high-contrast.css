@@ -1,0 +1,514 @@
+:root {
+  --cor-amarela-contrast: #ffc107;
+  --cor-preto-contrast: #000000;
+  --cor-branco-contrast: #ffffff;
+  --cor-amarela-escura-contrast: #ffd54f;
+  --cor-superficie-contrast: #343a40;
+  --cor-cinza-escuro-contrast: #222222;
+  --cor-borda-suave-contrast: #0c326f;
+  --cor-sucesso-contrast: #4caf50;
+  --cor-erro-contrast: #f44336;
+}
+
+.high-contrast {
+  background-color: var(--cor-preto-contrast) !important;
+  color: var(--cor-branco-contrast) !important;
+}
+
+.high-contrast :focus-visible {
+  outline: 2px solid var(--cor-amarela-escura-contrast) !important;
+  outline-offset: 2px !important;
+}
+
+
+/* Elementos Gerais, Links e Botões */
+.high-contrast a, .high-contrast p, .high-contrast h1, .high-contrast h2, .high-contrast h3 {
+  color: var(--cor-branco-contrast) !important;
+}
+
+.high-contrast a:hover, .high-contrast p:hover {
+  color: var(--cor-amarela-escura-contrast) !important;
+}
+
+.high-contrast label, .high-contrast span, .high-contrast #text, .high-contrast .mat-icon {
+  color: var(--cor-amarela-contrast) !important;
+}
+
+.high-contrast button {
+  background-color: var(--cor-preto-contrast) !important;
+  color: var(--cor-branco-contrast) !important;
+  border: 1px solid var(--cor-branco-contrast) !important;
+}
+
+
+/* Quiz, Desafios e Drag & Drop */
+.high-contrast .quiz-container {
+  background-color: #343a40 !important;
+  color: var(--cor-branco-contrast) !important;
+  border-color: var(--cor-amarela-contrast) !important;
+}
+
+.high-contrast .quiz-container :is(.quiz-header h1, .quiz-completed h2, .score) {
+  color: var(--cor-amarela-contrast) !important;
+}
+
+.high-contrast .quiz-container h2 {
+  color: var(--cor-branco-contrast) !important;
+}
+
+.high-contrast .quiz-container .options button {
+  background-color: var(--cor-superficie-contrast) !important;
+  color: var(--cor-amarela-contrast) !important;
+  border-color: var(--cor-amarela-contrast) !important;
+}
+
+.high-contrast .quiz-container .options button.selected {
+  background-color: var(--cor-amarela-contrast) !important;
+  color: #222 !important;
+}
+
+.high-contrast .quiz-container .options button.correct {
+  background-color: var(--cor-sucesso-contrast) !important;
+  color: var(--cor-branco-contrast) !important;
+  border-color: var(--cor-sucesso-contrast) !important;
+}
+
+.high-contrast .quiz-container .options button.incorrect {
+  background-color: var(--cor-erro-contrast) !important;
+  color: var(--cor-branco-contrast) !important;
+  border-color: var(--cor-erro-contrast) !important;
+}
+
+.high-contrast .challenge-container .event-card {
+  background-color: var(--cor-superficie-contrast) !important;
+  color: var(--cor-branco-contrast) !important;
+}
+
+.high-contrast .challenge-container :is(h1, h3, p) {
+  color: var(--cor-branco-contrast) !important;
+}
+
+.high-contrast .cdk-drag-preview {
+  background-color: var(--cor-superficie-contrast) !important;
+  color: var(--cor-amarela-contrast) !important;
+  border: 2px solid var(--cor-amarela-contrast) !important;
+  border-radius: 0.5rem;
+}
+
+.high-contrast .cdk-drag-placeholder {
+  visibility: hidden !important;
+}
+
+.high-contrast .content-list,
+.high-contrast .cdk-drop-list {
+  background-color: var(--cor-cinza-escuro-contrast) !important;
+}
+
+.high-contrast .content-item {
+  background-color: var(--cor-preto-contrast) !important;
+  border-radius: 8px !important;
+}
+
+.high-contrast .content-item-title,
+.high-contrast .form-label-row label {
+  color: var(--cor-amarela-contrast) !important;
+}
+
+/* Notícias (Cards e Detalhes) */
+.high-contrast :is(mat-card, .mat-mdc-card, .news-card) {
+  background-color: var(--cor-preto-contrast) !important;
+  color: var(--cor-branco-contrast) !important;
+  border-color: var(--cor-amarela-contrast) !important;
+  box-shadow: none !important;
+}
+
+.high-contrast :is(mat-card, .mat-mdc-card, .news-card):is(:hover, :focus) {
+  background-color: var(--cor-preto-contrast) !important;
+  box-shadow: none !important;
+  filter: none !important;
+  opacity: 1 !important;
+}
+
+.high-contrast :is(.news-category, .news-title, .news-description, .news-detail-container, .news-detail-container *) {
+  color: var(--cor-branco-contrast) !important;
+}
+
+.high-contrast .news-category-main {
+  color: var(--cor-amarela-contrast) !important;
+}
+
+/* Botões Angular Material & Criar Notícia */
+.high-contrast :is(
+  .btn-create-news,
+  .content-type-button,
+  .form-actions button,
+  .mat-stroked-button,
+  .mdc-button.mat-mdc-button,
+  .mat-mdc-button-base,
+  button.mat-mdc-button,
+  button.mat-mdc-stroked-button
+) {
+  --mdc-protected-button-container-color: var(--cor-preto-contrast) !important;
+  --mdc-protected-button-label-text-color: var(--cor-amarela-contrast) !important;
+  background-color: transparent !important;
+  color: var(--cor-amarela-contrast) !important;
+  border: 2px solid var(--cor-amarela-contrast) !important;
+  border-radius: 20px !important;
+  box-shadow: none !important;
+  transition: all 0.2s !important;
+}
+
+.high-contrast .btn-create-news.mat-raised-button:hover,
+.high-contrast .btn-create-news.mat-mdc-raised-button:hover,
+.high-contrast .btn-create-news.mdc-button--raised:hover {
+  --mdc-protected-button-container-color: var(--cor-amarela-contrast) !important;
+  --mdc-protected-button-label-text-color: var(--cor-preto-contrast) !important;
+  background-color: var(--cor-amarela-contrast) !important;
+  color: var(--cor-preto-contrast) !important;
+  border: 2px solid var(--cor-amarela-contrast) !important;
+  border-radius: 20px !important;
+  box-shadow: none !important;
+}
+
+.high-contrast .btn-create-news .mat-icon,
+.high-contrast .btn-create-news .mdc-button__label,
+.high-contrast .btn-create-news .mat-mdc-button-touch-target,
+.high-contrast .btn-create-news .mat-focus-indicator {
+  color: var(--cor-branco-contrast) !important;
+  border: none !important;
+  background: transparent !important;
+}
+
+.high-contrast .btn-create-news:hover .mat-icon,
+.high-contrast .btn-create-news:hover .mdc-button__label,
+.high-contrast .btn-create-news:hover .mat-mdc-button-touch-target,
+.high-contrast .btn-create-news:hover .mat-focus-indicator {
+  color: var(--cor-preto-contrast) !important;
+}
+
+.high-contrast .content-type-button,
+.high-contrast .form-actions button,
+.high-contrast .mat-stroked-button,
+.high-contrast .mat-stroked-button.mat-primary,
+.high-contrast .mat-mdc-button-touch-target,
+.high-contrast button.mat-mdc-button,
+.high-contrast button.mat-mdc-stroked-button {
+  background-color: var(--cor-preto-contrast) !important;
+  color: var(--cor-amarela-contrast) !important;
+  border: 2px solid var(--cor-amarela-contrast) !important;
+}
+
+.high-contrast .content-type-button:hover,
+.high-contrast .form-actions button:hover,
+.high-contrast .mat-stroked-button:hover,
+.high-contrast .mat-stroked-button.mat-primary:hover,
+.high-contrast button.mat-mdc-button:hover,
+.high-contrast button.mat-mdc-stroked-button:hover {
+  background-color: var(--cor-amarela-contrast) !important;
+  color: var(--cor-preto-contrast) !important;
+  border: 2px solid var(--cor-amarela-contrast) !important;
+}
+
+.high-contrast .mdc-button.mat-mdc-button,
+.high-contrast .mat-mdc-button-base,
+.high-contrast button.mat-mdc-button {
+  border-width: 2px !important;
+  border-style: solid !important;
+  border-color: var(--cor-amarela-contrast) !important;
+  box-shadow: none !important;
+}
+
+.high-contrast .mdc-button__label,
+.high-contrast .mat-mdc-button .mdc-button__label {
+  color: var(--cor-amarela-contrast) !important;
+}
+
+.high-contrast .mdc-button.mat-mdc-button:hover,
+.high-contrast .mat-mdc-button-base:hover,
+.high-contrast button.mat-mdc-button:hover,
+.high-contrast .mdc-button.mat-mdc-button:focus,
+.high-contrast .mat-mdc-button-base:focus,
+.high-contrast button.mat-mdc-button:focus {
+  background-color: var(--cor-amarela-contrast) !important;
+  color: var(--cor-amarela-contrast) !important;
+  border-color: var(--cor-amarela-contrast) !important;
+}
+
+.high-contrast .mdc-button.mat-mdc-button:hover .mdc-button__label,
+.high-contrast .mat-mdc-button-base:hover .mdc-button__label,
+.high-contrast button.mat-mdc-button:hover .mdc-button__label,
+.high-contrast .mdc-button.mat-mdc-button:focus .mdc-button__label,
+.high-contrast .mat-mdc-button-base:focus .mdc-button__label,
+.high-contrast button.mat-mdc-button:focus .mdc-button__label,
+.high-contrast .mdc-button.mat-mdc-button:hover .mat-icon,
+.high-contrast .mat-mdc-button-base:hover .mat-icon,
+.high-contrast button.mat-mdc-button:hover .mat-icon,
+.high-contrast .mdc-button.mat-mdc-button:focus .mat-icon,
+.high-contrast .mat-mdc-button-base:focus .mat-icon,
+.high-contrast button.mat-mdc-button:focus .mat-icon {
+  color: var(--cor-preto-contrast) !important;
+  fill: var(--cor-preto-contrast) !important;
+}
+
+.high-contrast .mdc-button__ripple,
+.high-contrast .mat-mdc-button-persistent-ripple,
+.high-contrast .mdc-button__focus-ring,
+.high-contrast .mat-mdc-button-touch-target {
+  border: none !important;
+  box-shadow: none !important;
+  background: transparent !important;
+  outline: none !important;
+}
+
+.high-contrast ::ng-deep .mdc-button__ripple,
+.high-contrast ::ng-deep .mat-mdc-button-persistent-ripple {
+  background-color: transparent !important;
+}
+
+.high-contrast .mat-ripple,
+.high-contrast .mat-mdc-card .mat-ripple,
+.high-contrast .mat-mdc-card .mat-mdc-card-ripple {
+  background: transparent !important;
+  opacity: 0 !important;
+}
+
+.high-contrast .mat-icon,
+.high-contrast .mat-icon:not([style="border:none"]),
+.high-contrast .mat-icon:focus,
+.high-contrast .mat-icon:active,
+.high-contrast .mat-icon:hover,
+.high-contrast button .mat-icon {
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+  background: transparent !important;
+}
+
+/* Formulários e Angular Material Inputs/Selects */
+.high-contrast .news-form-container,
+.high-contrast .news-form,
+.high-contrast .form-section,
+.high-contrast .mat-form-field,
+.high-contrast .mat-form-field-flex,
+.high-contrast .mat-form-field-infix,
+.high-contrast .mat-input-element,
+.high-contrast .mat-select-trigger,
+.high-contrast .mat-select-value,
+.high-contrast .mat-select-arrow,
+.high-contrast .mat-select,
+.high-contrast .mat-form-field-label {
+  background-color: var(--cor-preto-contrast) !important;
+  color: var(--cor-amarela-contrast) !important;
+  border-color: var(--cor-amarela-contrast) !important;
+}
+
+.high-contrast .news-form-container h1,
+.high-contrast .news-form-container h2,
+.high-contrast .news-form-container h3,
+.high-contrast .form-error {
+  color: var(--cor-amarela-contrast) !important;
+}
+
+.high-contrast .section-description {
+  background-color: var(--cor-preto-contrast) !important;
+  color: var(--cor-branco-contrast) !important;
+  border-color: var(--cor-amarela-contrast) !important;
+}
+
+.high-contrast .mat-form-field-outline,
+.high-contrast .mat-form-field-outline-thick,
+.high-contrast .mat-form-field-appearance-outline .mat-form-field-outline {
+  color: var(--cor-amarela-contrast) !important;
+  border-color: var(--cor-amarela-contrast) !important;
+}
+
+.high-contrast ::ng-deep .mat-form-field-flex,
+.high-contrast ::ng-deep .mat-form-field-infix,
+.high-contrast ::ng-deep .mat-input-element,
+.high-contrast ::ng-deep .mat-select-trigger,
+.high-contrast ::ng-deep .mat-select-value,
+.high-contrast ::ng-deep .mat-select,
+.high-contrast ::ng-deep input,
+.high-contrast ::ng-deep textarea,
+.high-contrast ::ng-deep select {
+  background-color: var(--cor-preto-contrast) !important;
+  color: var(--cor-amarela-contrast) !important;
+  border-color: var(--cor-amarela-contrast) !important;
+}
+
+.high-contrast ::ng-deep .mat-form-field-outline,
+.high-contrast ::ng-deep .mat-form-field-outline-thick,
+.high-contrast ::ng-deep .mat-form-field-appearance-outline .mat-form-field-outline {
+  color: var(--cor-amarela-contrast) !important;
+  border-color: var(--cor-amarela-contrast) !important;
+}
+
+.high-contrast .mat-mdc-form-field-flex,
+.high-contrast .mat-mdc-form-field-infix {
+  background-color: var(--cor-preto-contrast) !important;
+}
+
+.high-contrast input,
+.high-contrast textarea,
+.high-contrast select,
+.high-contrast .mat-input-element,
+.high-contrast .mat-input-element[type="textarea"],
+.high-contrast .mat-mdc-input-element,
+.high-contrast input.mat-mdc-input-element,
+.high-contrast textarea.mat-mdc-input-element,
+.high-contrast .mat-mdc-input-element.mat-mdc-form-field-textarea-control,
+.high-contrast .mdc-text-field__input,
+.high-contrast .mdc-text-field__input[type="textarea"],
+.high-contrast .content-item input,
+.high-contrast .content-item textarea,
+.high-contrast .content-item .mat-mdc-input-element,
+.high-contrast .content-item .mdc-text-field__input {
+  background-color: var(--cor-preto-contrast) !important;
+  color: var(--cor-branco-contrast) !important;
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+  caret-color: var(--cor-branco-contrast) !important;
+}
+
+.high-contrast .mat-mdc-form-field input:focus-visible,
+.high-contrast .mat-mdc-form-field textarea:focus-visible,
+.high-contrast .mat-mdc-form-field .mat-mdc-input-element:focus-visible {
+  outline: none !important;
+  outline-offset: 0 !important;
+  box-shadow: none !important;
+  border: none !important;
+  border-radius: 0 !important;
+}
+
+.high-contrast .mat-mdc-input-element::placeholder,
+.high-contrast input.mat-mdc-input-element::placeholder,
+.high-contrast .mdc-text-field__input::placeholder,
+.high-contrast textarea.mat-mdc-input-element::placeholder,
+.high-contrast .mat-mdc-input-element.mat-mdc-form-field-textarea-control::placeholder,
+.high-contrast .mdc-text-field__input[type="textarea"]::placeholder,
+.high-contrast textarea::placeholder {
+  color: var(--cor-branco-contrast) !important;
+  opacity: 1 !important;
+}
+
+/* Angular Material: usar apenas o contorno notched no alto contraste */
+.high-contrast .mat-mdc-form-field {
+  --mdc-outlined-text-field-outline-color: var(--cor-amarela-contrast) !important;
+  --mdc-outlined-text-field-hover-outline-color: var(--cor-amarela-contrast) !important;
+  --mdc-outlined-text-field-focus-outline-color: var(--cor-amarela-escura-contrast) !important;
+  --mdc-outlined-text-field-error-outline-color: var(--cor-erro-contrast) !important;
+  --mdc-outlined-text-field-error-focus-outline-color: var(--cor-erro-contrast) !important;
+}
+
+.high-contrast .mat-mdc-form-field .mat-mdc-form-field-flex {
+  border: none !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+.high-contrast .mat-mdc-form-field .mdc-notched-outline__leading,
+.high-contrast .mat-mdc-form-field .mdc-notched-outline__notch,
+.high-contrast .mat-mdc-form-field .mdc-notched-outline__trailing {
+  border-color: var(--cor-amarela-contrast) !important;
+  border-width: 2px !important;
+}
+
+.high-contrast .mat-mdc-form-field.mat-mdc-form-field-focus .mdc-notched-outline__leading,
+.high-contrast .mat-mdc-form-field.mat-mdc-form-field-focus .mdc-notched-outline__notch,
+.high-contrast .mat-mdc-form-field.mat-mdc-form-field-focus .mdc-notched-outline__trailing {
+  border-color: var(--cor-amarela-escura-contrast) !important;
+  border-width: 3px !important;
+}
+
+.high-contrast .mat-mdc-form-field.mat-mdc-form-field-invalid .mdc-notched-outline__leading,
+.high-contrast .mat-mdc-form-field.mat-mdc-form-field-invalid .mdc-notched-outline__notch,
+.high-contrast .mat-mdc-form-field.mat-mdc-form-field-invalid .mdc-notched-outline__trailing {
+  border-color: var(--cor-erro-contrast) !important;
+  border-width: 2px !important;
+}
+
+.high-contrast .mat-mdc-select,
+.high-contrast .mat-mdc-select-trigger,
+.high-contrast .mat-mdc-select-value,
+.high-contrast .mat-mdc-select-placeholder,
+.high-contrast .mat-mdc-select-arrow,
+.high-contrast .mat-mdc-select-arrow-wrapper,
+.high-contrast .mat-mdc-select-panel,
+.high-contrast .mat-mdc-select-content,
+.high-contrast .mat-mdc-select-min-line {
+  background-color: var(--cor-preto-contrast) !important;
+  color: var(--cor-branco-contrast) !important;
+  border-color: var(--cor-amarela-contrast) !important;
+}
+
+.high-contrast .mat-mdc-select-arrow svg path {
+  fill: var(--cor-amarela-contrast) !important;
+}
+
+.high-contrast .mat-select-panel {
+  background-color: var(--cor-preto-contrast) !important;
+  color: var(--cor-amarela-contrast) !important;
+  border: 1.5px solid var(--cor-amarela-contrast) !important;
+}
+
+.high-contrast .mat-option,
+.high-contrast .mat-mdc-select-panel,
+.high-contrast .mdc-menu-surface,
+.high-contrast .mat-mdc-option,
+.high-contrast .mdc-list-item__primary-text,
+.high-contrast .mat-mdc-select-panel .mat-mdc-option,
+.high-contrast .mat-mdc-select-panel .mdc-list-item__primary-text {
+  background-color: var(--cor-preto-contrast) !important;
+  color: var(--cor-branco-contrast) !important;
+}
+
+.high-contrast .mat-option.mat-selected,
+.high-contrast .mat-option:hover,
+.high-contrast .mat-mdc-option.mat-mdc-option-active,
+.high-contrast .mat-mdc-option:hover,
+.high-contrast .mat-mdc-option[aria-selected="true"],
+.high-contrast .mat-mdc-option.mdc-list-item--selected,
+.high-contrast .mat-mdc-select-panel .mat-mdc-option:hover,
+.high-contrast .mat-mdc-select-panel .mat-mdc-option.mat-mdc-option-active,
+.high-contrast .mat-mdc-select-panel .mat-mdc-option[aria-selected="true"] {
+  background-color: var(--cor-amarela-contrast) !important;
+  color: var(--cor-preto-contrast) !important;
+}
+
+.high-contrast :is(.mat-option, .mat-mdc-option):is(:hover, .mat-selected, .mat-mdc-option-active, .mdc-list-item--selected, [aria-selected="true"]),
+.high-contrast :is(.mat-option, .mat-mdc-option):is(:hover, .mat-selected, .mat-mdc-option-active, .mdc-list-item--selected, [aria-selected="true"]) .mdc-list-item__primary-text {  background-color: var(--cor-amarela-contrast) !important;
+  color: var(--cor-preto-contrast) !important;
+}
+
+/* Modal de Confirmação */
+.high-contrast .mat-mdc-dialog-container {
+  --mdc-dialog-container-color: var(--cor-preto-contrast);
+}
+
+.high-contrast .mat-mdc-dialog-container .mat-mdc-dialog-surface {
+  background-color: var(--cor-preto-contrast) !important;
+  color: var(--cor-branco-contrast) !important;
+  border: 2px solid var(--cor-amarela-contrast) !important;
+}
+
+.high-contrast .mat-mdc-dialog-container,
+.high-contrast .mat-mdc-dialog-container * {
+  color: var(--cor-branco-contrast) !important;
+}
+
+.high-contrast .mat-mdc-dialog-container .mat-mdc-dialog-actions button,
+.high-contrast .mat-mdc-dialog-container .mat-mdc-dialog-actions button[color="warn"] {
+  background: var(--cor-preto-contrast) !important;
+  background-color: var(--cor-preto-contrast) !important;
+  color: var(--cor-amarela-contrast) !important;
+  border: 1.5px solid var(--cor-amarela-contrast) !important;
+  transition: none !important;
+}
+
+.high-contrast .mat-mdc-dialog-container .mat-mdc-dialog-actions button:hover,
+.high-contrast .mat-mdc-dialog-container .mat-mdc-dialog-actions button[color="warn"]:hover {
+  background: var(--cor-amarela-contrast) !important;
+  background-color: var(--cor-amarela-contrast) !important;
+  color: var(--cor-preto-contrast) !important;
+}

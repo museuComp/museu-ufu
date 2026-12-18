@@ -32,8 +32,10 @@
   display: none !important;
 }
 
-.high-contrast .br-breadcrumb {
-  background-color: #343a40 !important;
-  border-color: #343a40 !important;
-  box-shadow: none !important;
+:host-context(.high-contrast) {
+  .br-breadcrumb {
+    background-color: var(--cor-preto-contrast) !important;
+    border: 1.5px solid var(--cor-amarela-contrast) !important;
+    box-shadow: none !important;
+  }
 }

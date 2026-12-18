@@ -88,6 +88,7 @@
 			gap: 1.5rem;
 			flex-wrap: wrap;
 			margin-left: -0.5rem;
+			
 			a {
 				color: #0c326f !important;
 				font-size: 1.2rem;
@@ -97,7 +98,6 @@
 				justify-content: center;
 				width: 32px;
 				height: 32px;
-
 				&:hover {
 					color: #135fd1;
 				}
@@ -114,7 +114,7 @@
 	border-bottom: 1px solid rgba(255, 255, 255, 0.1);
 	position: relative;
 	width: 100%;
-	
+
 	.header-content {
 		display: flex;
 		align-items: flex-start;
@@ -122,14 +122,16 @@
 		flex: 1;
 		max-width: 95%;
 		margin: 0 auto;
-		
+
 		a {
 			text-decoration: none;
 			color: #343a40;
+
 			&:hover {
 				color: #000000;
 				text-decoration: none;
 			}
+
 			&.active {
 				color: #ffffff;
 				background: #0c326f !important;
@@ -138,6 +140,7 @@
 			}
 		}
 	}
+
 	.logo-container {
 		img {
 			margin-top: 10px;
@@ -189,7 +192,7 @@
 	border-radius: 100%;
 	padding: 1.2rem;
 	z-index: 1001;
-	
+
 	i {
 		font-size: 1.2rem;
 	}
@@ -202,16 +205,18 @@
 	padding: 1rem 1.25rem;
 
 	.menu-nav {
-		.menu-item, .menu-folder {
+
+		.menu-item,
+		.menu-folder {
 			border-bottom: 1px solid #e9ecef;
 		}
 
-		
 		.menu-item {
 			display: flex;
 			align-items: center;
 			padding: 0.75rem 1rem;
-			color: #313131; /* Cor do texto */
+			color: #313131;
+			/* Cor do texto */
 			text-decoration: none;
 			cursor: pointer;
 			transition: background-color 0.2s ease;
@@ -227,7 +232,8 @@
 				justify-content: center;
 				width: 24px;
 				margin-right: 0.75rem;
-				color: #0c326f !important; /* Cor do ícone (azul escuro) */
+				color: #0c326f !important;
+				/* Cor do ícone (azul escuro) */
 
 				i {
 					font-size: 1rem;
@@ -243,7 +249,7 @@
 				align-items: center;
 				justify-content: center;
 				width: 24px;
-				
+
 				i {
 					font-size: 1rem;
 				}
@@ -302,5 +308,69 @@
 	&.visible {
 		opacity: 1;
 		visibility: visible;
+	}
+}
+
+:host-context(.high-contrast) {
+	.logo-container img {
+		filter: brightness(0) invert(1) !important;
+	}
+
+	.header-container,
+	.header-content {
+		background-color: var(--cor-preto-contrast) !important;
+	}
+	
+	.menu-body i,
+	.social-links i {
+		color: var(--cor-branco-contrast) !important;
+	}
+
+	.social-links i:hover {
+		color: var(--cor-amarela-contrast) !important;
+	}
+
+	.header-container a:hover,
+	.header-content a:hover,
+	.acessibilidade a:hover,
+	.menu-bottom-section p:hover {
+		color: var(--cor-amarela-escura-contrast) !important;
+		text-decoration: underline !important;
+	}
+
+	.menu-bottom-section {
+		background-color: var(--cor-preto-contrast) !important;
+		border-top: 1px solid var(--cor-amarela-contrast) !important;
+	}
+
+	.menu-body {
+		background-color: var(--cor-preto-contrast) !important;
+		border: none !important;
+		box-shadow: none !important;
+	}
+
+	.menu-body a:hover {
+		background-color: var(--cor-cinza-escuro-contrast) !important;
+	}
+
+	.menu-close-button {
+		color: var(--cor-amarela-contrast) !important;
+		border: 1.5px solid var(--cor-amarela-contrast) !important;
+		background-color: transparent !important;
+		font-weight: 500;
+		transition: all 0.2s ease-in-out;
+
+		/* Efeito ao passar o mouse */
+		&:hover,
+		&:focus,
+		&:active {
+			background-color: var(--cor-amarela-contrast) !important;
+			color: var(--background-color) !important;
+			border-color: var(--cor-amarela-contrast) !important;
+		}
+	}
+
+	.ministry-name {
+		color: var(--cor-branco-contrast) !important;
 	}
 }

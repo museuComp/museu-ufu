@@ -54,7 +54,7 @@
       margin-left: 0;
       transition: none !important;
       opacity: 1 !important;
-      
+
       &:hover {
         opacity: 1 !important;
       }
@@ -111,7 +111,7 @@
         color: #fff;
         font-size: 14px;
 
-	      summary {
+        summary {
           cursor: pointer;
           list-style: none;
           padding: 4px 8px;
@@ -160,10 +160,11 @@
             }
           }
         }
-}
+      }
     }
 
   }
+
   @media screen and (max-width: 1300px) {
     .conteudo-barra-brasil {
       .pic-gov {
@@ -179,6 +180,7 @@
       }
     }
   }
+
   @media screen and (max-width: 1000px) {
     .conteudo-barra-brasil {
       .pic-gov {
@@ -248,5 +250,26 @@
         }
       }
     }
+  }
+}
+
+:host-context(.high-contrast) {
+  #barra-brasil {
+    background-color: var(--cor-preto-contrast) !important;
+    border-bottom: none !important;
+  }
+
+  .lang-select-list {
+    background-color: var(--cor-preto-contrast) !important;
+    border: 1px solid var(--cor-branco-contrast) !important;
+  }
+
+  #barra-brasil:is(.link-barra, .link-externo-barra, .pic-gov) {
+    color: var(--cor-branco-contrast) !important;
+  }
+
+  #barra-brasil:is(.link-barra:hover, .link-externo-barra:hover, .pic-gov:hover) {
+    color: var(--cor-amarela-contrast) !important;
+    text-decoration: underline !important;
   }
 }

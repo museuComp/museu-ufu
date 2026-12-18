@@ -1,3 +1,16 @@
+:root {
+  --cor-amarela-contrast: #ffc107;
+  --cor-preto-contrast: #000000;
+  --cor-branco-contrast: #ffffff;
+  --cor-amarela-escura-contrast: #ffd54f;
+  --cor-superficie-contrast: #343a40;
+  --cor-cinza-escuro-contrast: #222222;
+  --cor-borda-suave-contrast: #0c326f;
+  --cor-sucesso-contrast: #4caf50;
+  --cor-erro-contrast: #f44336;
+}
+
+
 :host {
 	display: block;
 }
@@ -13,11 +26,11 @@
 
 .logo img {
 	max-height: 70px;
-  	transition: max-height 0.3s ease-in-out;
+	transition: max-height 0.3s ease-in-out;
 }
 
 .logo.scrolled img {
-  max-height: 40px;
+	max-height: 40px;
 }
 
 #header {
@@ -58,7 +71,7 @@
 		cursor: pointer;
 		font-size: 1.2rem;
 
-		.text-primary{
+		.text-primary {
 			color: #0c326f !important;
 		}
 	}
@@ -67,12 +80,12 @@
 		.marca {
 			display: flex;
 			flex-direction: column;
-			
+
 			.logo {
 				a {
 					display: block;
 					cursor: pointer;
-					
+
 					img {
 						height: 50px;
 						width: auto;
@@ -116,14 +129,39 @@
 	}
 }
 
-:host-context(.high-contrast) .logo img {
-  filter: brightness(0) invert(1) !important;
-}
+:host-context(.high-contrast) {
+	.logo img {
+		filter: brightness(0) invert(1) !important;
+	}
+	.fas,
+	.subordinacao,
+	.acessibilidade a {
+		color: #ffc107 !important;
+	}
 
-:host-context(.high-contrast) .nome a{
-	color: #ffc107 !important;
-}
+	ul.br-list {
+		background-color: var(--cor-preto-contrast) !important;
+		color: var(--cor-branco-contrast) !important;
+	}
 
-:host-context(.high-contrast) .subordinacao {
-	color: #6c757d !important;
+	.br-header {
+		background-color: var(--cor-preto-contrast) !important;
+		color: var(--cor-branco-contrast) !important;
+		border-bottom: 1px solid var(--cor-branco-contrast) !important;
+	}
+
+	.br-header .text-primary,
+	.br-header .marca .subordinacao {
+		color: var(--cor-branco-contrast) !important;
+	}
+
+
+	.navbar-toggler:hover {
+		background-color: var(--cor-cinza-escuro-contrast) !important;
+		border-radius: 50% !important;
+	}
+
+	.navbar-toggler .text-primary {
+		color: var(--cor-amarela-contrast) !important;
+	}
 }

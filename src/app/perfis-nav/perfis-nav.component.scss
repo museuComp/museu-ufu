@@ -1,8 +1,15 @@
+:root {
+  --primary-color: #0c326f;
+  --background-color: #fff;
+  --header-background-color: #071d41;
+  --cor-amarela-contrast: #ffc107;
+}
+
 .container.perfis {
   .btn-outline-primary {
     /* Cores principais (Azul escuro) */
-    color: #0c326f !important;
-    border: 1.5px solid #0c326f !important;
+    color: var(--primary-color) !important;
+    border: 1.5px solid var(--primary-color) !important;
     background-color: transparent !important;
     
     /* Novo arredondamento (Sobrescreve o rounded-pill do HTML) */
@@ -13,9 +20,30 @@
 
     /* Efeito ao passar o mouse */
     &:hover, &:focus, &:active {
-      background-color: #0c326f !important;
-      color: #ffffff !important;
-      border-color: #0c326f !important;
+      background-color: var(--primary-color) !important;
+      color: var(--background-color) !important;
+      border-color: var(--primary-color) !important;
+    }
+  }
+}
+
+:host-context(.high-contrast) .container.perfis {
+  .btn-outline-primary {
+    /* Cores principais (Azul escuro) */
+    color: var(--cor-amarela-contrast) !important;
+    border: 1.5px solid var(--cor-amarela-contrast) !important;
+    background-color: transparent !important;
+    
+    /* Novo arredondamento (Sobrescreve o rounded-pill do HTML) */
+    border-radius: 8px !important; 
+    
+    font-weight: 500;
+    transition: all 0.2s ease-in-out;
+
+    /* Efeito ao passar o mouse */
+    &:hover, &:focus, &:active {
+      background-color: var(--cor-amarela-contrast) !important;
+      color: var(--cor-preto-contrast) !important;
     }
   }
 }
