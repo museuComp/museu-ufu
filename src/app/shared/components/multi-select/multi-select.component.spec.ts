@@ -1,4 +1,4 @@
-import { createComponentFactory, Spectator } from '@ngneat/spectator/jest';
+import { createComponentFactory, Spectator } from '@ngneat/spectator';
 import { MultiSelectComponent } from './multi-select.component';
 import { FormsModule } from '@angular/forms';
 

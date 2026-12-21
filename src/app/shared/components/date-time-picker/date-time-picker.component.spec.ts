@@ -1,4 +1,4 @@
-import { createComponentFactory, Spectator } from '@ngneat/spectator/jest';
+import { createComponentFactory, Spectator } from '@ngneat/spectator';
 import { DateTimePickerComponent } from './date-time-picker.component';
 import { AbstractControl } from '@angular/forms';
 

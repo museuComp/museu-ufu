@@ -1,4 +1,4 @@
-import { createComponentFactory, Spectator } from '@ngneat/spectator/jest';
+import { createComponentFactory, Spectator } from '@ngneat/spectator';
 import { DialogConfirmComponent } from './dialog-confirm.component';
 import { DIALOG_DATA, DialogRef } from '@angular/cdk/dialog';
 
