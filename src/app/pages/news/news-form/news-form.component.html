@@ -1,7 +1,7 @@
-<div class="news-form-layout" style="display: flex; gap: 24px; align-items: flex-start;">
+<div class="news-form-layout">
 
   <!-- COLUNA DA ESQUERDA: FORMULÁRIO DE EDIÇÃO -->
-  <div class="news-form-container" style="flex: 1; min-width: 0;">
+  <div class="news-form-container">
     <h1>{{isEditMode ? 'Editar' : 'Criar'}} Notícia</h1>
 
     <form [formGroup]="newsForm" (ngSubmit)="onSubmit()" class="news-form">
@@ -167,7 +167,7 @@
                   </mat-form-field>
                 </div>
 
-                <div *ngSwitchCase="'image'" class="image-upload">
+                <div *ngSwitchCase="'image'" class="image-upload content-image-upload">
                   <label>Imagem <span style="font-size: 12px; color: #666; font-weight: normal;">(Máx: 1MB)</span></label>
                   <input type="file" accept="image/png, image/jpeg, image/webp" (change)="onImageUpload(item, $event)"
                     #imageInput style="display: none">
@@ -195,8 +195,7 @@
                   </div>
                   
                   <!-- FONTE DA IMAGEM -->
-                  <div class="image-source-container"
-                    style="margin-top: 16px; display: flex; flex-direction: column; gap: 8px;">
+                  <div class="image-source-container">
                     <div>
                       <label style="font-size: 14px; font-weight: 500;">Fonte da Imagem (Texto)</label>
                       <mat-form-field appearance="outline" class="full-width rounded-input" style="margin-top: 4px;">
@@ -300,7 +299,7 @@
   </div>
 
   <!-- COLUNA DA DIREITA: LIVE PREVIEW (PRÉ-VISUALIZAÇÃO EM TEMPO REAL) -->
-  <div class="news-preview-container" style="flex: 1; min-width: 0; position: sticky; top: 20px; background: #ffffff; padding: 20px; border-radius: 8px; border: 1px solid #e0e0e0; max-height: calc(100vh - 40px); overflow-y: auto; box-shadow: 0 2px 8px rgba(0,0,0,0.05);">
+  <div class="news-preview-container">
     <h2 style="margin-top: 0; border-bottom: 2px solid #004b84; padding-bottom: 8px; color: #004b84; font-size: 18px; font-weight: 600;">
       👁️ Pré-visualização em Tempo Real
     </h2>
@@ -347,7 +346,7 @@
           <!-- Bloco: Imagem e Fonte -->
           <div *ngIf="item.type === 'image'" style="margin-top: 8px;">
             <img *ngIf="item.content" [src]="item.content" alt="Imagem do bloco" style="width: 100%; max-height: 220px; object-fit: cover; border-radius: 6px;">
-            <div *ngIf="item.imageSource" style="font-size: 12px; color: #555; margin-top: 4px; padding-left: 2px;">
+            <div *ngIf="item.imageSource" class="preview-image-source" style="font-size: 12px; color: #555; margin-top: 4px; padding-left: 2px;">
               <span>Fonte: </span>
               <a *ngIf="item.imageSourceLink" [href]="item.imageSourceLink" target="_blank" style="color: #004b84; text-decoration: underline;">
                 {{ item.imageSource }}
