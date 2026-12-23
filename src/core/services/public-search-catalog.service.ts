@@ -16,7 +16,7 @@ export class PublicSearchCatalogService {
       this.catalogs.set(locale, this.http.get<{ documents: SearchResult[] }>(`public/search/${locale}.json`).pipe(
         // Descarta seções removidas mesmo ao receber um catálogo de uma versão anterior.
         map(catalog => catalog.documents.filter(document => SEARCH_MODULES.includes(document.module))),
-        shareReplay({ bufferSize: 1, refCount: false }),
+        shareReplay({ bufferSize: 1, refCount: true }),
       ));
     }
     return this.catalogs.get(locale)!;
