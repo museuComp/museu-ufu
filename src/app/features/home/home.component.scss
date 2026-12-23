@@ -6,6 +6,7 @@
   --text-color-dark: #333;
   --text-color-light: #fff;
   --border-color: #dee2e6;
+  --cor-amarela-contrast: #ffc107;
   --shadow-color: rgba(0, 0, 0, 0.08); /* Sombra clareada para ficar igual à imagem */
 }
 
@@ -17,6 +18,24 @@
   background-color: var(--background-light);
   padding: 0;
   font-family: 'Rawline', sans-serif;
+}
+
+.botao-pausar-carrossel {
+  position: absolute;
+  cursor: pointer;
+  top: 1rem;
+  right: 1rem;
+  background-color: rgba(0, 0, 0, 0.5);
+  color: white;
+  border: none;
+  padding: 0.8rem 0.8rem;
+  border-radius: 50%;
+  transition: transform 0.2s ease;
+}
+
+.botao-pausar-carrossel:hover {
+  transform: scale(1.1);
+  background-color: rgba(0, 0, 0, 0.7);
 }
 
 .main-content {
@@ -257,8 +276,6 @@
   background-color: var(--primary-darker);
 }
 
-
-
 .quick-links-section {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -269,7 +286,7 @@
 
 .quick-link-card {
   background-color: var(--background-light);
-  border: 1px solid #f0f0f0;
+  border: 1px solid var(--border-color);
   border-radius: 2px;
   padding: 1.5rem 1rem;
   text-align: center;
@@ -287,7 +304,7 @@
 .quick-link-card:hover {
   transform: translateY(-2px);
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
-  background-color: #fcfcfc;
+  background-color: var(--secondary-color);
 }
 
 
@@ -458,4 +475,55 @@
   max-height: 350px; /* Trava a altura máxima para não empurrar muito o site para baixo */
   object-fit: cover; /* Garante que a imagem não seja achatada ou distorcida */
   display: block; /* Remove o espaçamento fantasma que o HTML coloca embaixo de imagens */
+}
+
+// High contrast mode styles
+:host-context(.high-contrast) {
+  .home-container {
+    background-color: var(--cor-preto-contrast);
+    color: var(--cor-branco-contrast);
+  }
+
+  .welcome-header .text-h1,
+  .welcome-header .text-base,
+  .card .card-title,
+  .card .card-text,
+  .virtual-card-info .virtual-card-title {
+    color: var(--cor-branco-contrast);
+  }
+
+  .card,
+  .virtual-card-info,
+  .quick-link-card {
+    background-color: var(--cor-preto-contrast);
+    border-color: var(--cor-branco-contrast);
+    box-shadow: none;
+  }
+
+  .virtual-tour-section {
+    background-color: var(--cor-preto-contrast);
+    color: var(--cor-branco-contrast);
+    border-color: var(--cor-branco-contrast);
+  }
+
+  .virtual-tour-section p,
+  .info-cards svg {
+    color: var(--cor-branco-contrast);
+  }
+  .card .card-link,
+  .card-link {
+    color: var(--cor-amarela-contrast) !important;
+    border: 1.5px solid var(--cor-amarela-contrast) !important;
+    background-color: transparent !important;
+
+    transition: all 0.2s ease-in-out;
+
+    /* Efeito ao passar o mouse */
+    &:hover, &:focus, &:active {
+      background-color: var(--cor-amarela-contrast) !important;
+      color: var(--cor-preto-contrast) !important;
+      border-color: var(--cor-amarela-contrast) !important;
+    }
+  }
+
 }

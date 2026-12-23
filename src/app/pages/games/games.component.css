@@ -356,3 +356,26 @@
     height: 150px;
   }
 }
+
+:host-context(.high-contrast) {
+  .nes-btn {
+    background-color: var(--cor-preto-contrast) !important;
+  }
+  .game-card {
+    background-color: var(--cor-preto-contrast) !important;
+    border: 1px solid var(--cor-amarela-contrast) !important;
+  }
+
+  .game-card:hover {
+    border-color: var(--cor-amarela-escura-contrast) !important;
+  }
+
+  .game-card .card-title, .game-card .fas {
+    color: var(--cor-amarela-contrast) !important;
+  }
+
+  .game-card .card-text {
+    color: var(--cor-branco-contrast) !important;
+  }
+  
+}

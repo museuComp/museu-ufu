@@ -2,14 +2,17 @@
    VARIÁVEIS E CONTAINER PRINCIPAL
    ======================================================== */
 :host {
-  --form-primary-color: #0c326f; /* O nosso Azul Escuro Padrão */
+  --form-primary-color: #0c326f;
+  /* O nosso Azul Escuro Padrão */
   --form-hover-color: #135fd1;
   --form-text-color: #0c326f;
   --form-label-color: #555555;
   --form-background-color: #ffffff;
   --form-container-padding: 40px;
-  --form-border-radius: 8px; /* Arredondamento padrão das outras páginas */
-  --form-box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05); /* Sombra suave elegante */
+  --form-border-radius: 8px;
+  /* Arredondamento padrão das outras páginas */
+  --form-box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+  /* Sombra suave elegante */
 }
 
 .donation-form-container {
@@ -68,6 +71,24 @@ mat-form-field {
   padding-left: 10px !important;
 }
 
+::ng-deep .mat-mdc-form-field textarea.mat-mdc-input-element {
+  min-height: 64px;
+  box-sizing: border-box;
+  padding: 20px 10px 8px !important;
+  line-height: 1.5;
+}
+
+::ng-deep .mat-mdc-form-field textarea.mat-mdc-input-element::placeholder {
+  color: transparent !important;
+  opacity: 0 !important;
+  transition: opacity 0.15s ease;
+}
+
+::ng-deep .mat-mdc-form-field textarea.mat-mdc-input-element:focus::placeholder {
+  color: #666666 !important;
+  opacity: 1 !important;
+}
+
 /* ========================================================
    BOTÃO DE ENVIO
    ======================================================== */
@@ -80,7 +101,8 @@ mat-form-field {
 .form-actions button[type="submit"] {
   background-color: var(--form-primary-color) !important;
   color: #ffffff !important;
-  padding: 24px 40px !important; /* Deixa o botão mais "gordinho" e clicável */
+  padding: 24px 40px !important;
+  /* Deixa o botão mais "gordinho" e clicável */
   font-size: 1.1rem !important;
   font-weight: 600 !important;
   border-radius: 8px !important;
@@ -163,22 +185,78 @@ mat-form-field {
   font-weight: 600 !important;
 }
 
-/* ========================================================
-   MODO ALTO CONTRASTE
-   ======================================================== */
-:host-context(.high-contrast) .donation-form-container {
-  background-color: #000 !important;
-  border: 2px solid #ffc107 !important;
-  box-shadow: none !important;
+:host-context(.high-contrast) {
+  .donation-form-container {
+    background-color: #000 !important;
+    border: 2px solid #ffc107 !important;
+    box-shadow: none !important;
+  }
+
+  .donation-form-container h1 {
+    color: #ffc107 !important;
+  }
+
+  .form-description {
+    color: #ffffff !important;
+  }
+
+  /* Botões no alto contraste */
+  .form-actions button[type="submit"] {
+    background-color: #000 !important;
+    color: #ffc107 !important;
+    border: 2px solid #ffc107 !important;
+  }
+
+  .form-actions button[type="submit"]:hover:not([disabled]) {
+    background-color: #ffc107 !important;
+    color: #000 !important;
+  }
+
+  .submission-success-message,
+  .submission-error-message {
+    background-color: #000 !important;
+    border: 2px solid #ffc107 !important;
+  }
+
+  /* Caixas de Sucesso/Erro no alto contraste */
+  .submission-success-message,
+  .submission-error-message {
+    background-color: #000 !important;
+    border: 2px solid #ffc107 !important;
+  }
+
+  /* Caixas de Sucesso/Erro no alto contraste */
+  .submission-success-message h2,
+  .submission-success-message p,
+  .submission-error-message h2,
+  .submission-error-message p {
+    color: #ffc107 !important;
+  }
+
+  .submission-success-message button,
+  .submission-error-message button {
+    background-color: #000 !important;
+    color: #ffc107 !important;
+    border: 2px solid #ffc107 !important;
+  }
+
+  .submission-success-message button:hover,
+  .submission-error-message button:hover {
+    background-color: #ffc107 !important;
+    color: #000 !important;
+  }
+
+  ::ng-deep .mat-mdc-form-field textarea.mat-mdc-input-element::placeholder {
+    color: transparent !important;
+    opacity: 0 !important;
+  }
+
+  ::ng-deep .mat-mdc-form-field textarea.mat-mdc-input-element:focus::placeholder {
+    color: #ffffff !important;
+    opacity: 1 !important;
+  }
 }
 
-:host-context(.high-contrast) .donation-form-container h1 {
-  color: #ffc107 !important;
-}
-
-:host-context(.high-contrast) .form-description {
-  color: #ffffff !important;
-}
 
 /* Forçando os inputs do Material a ficarem amarelos/brancos */
 :host-context(.high-contrast) ::ng-deep .mat-mdc-form-field .mdc-text-field--outlined .mdc-notched-outline__leading,
@@ -194,43 +272,4 @@ mat-form-field {
 
 :host-context(.high-contrast) ::ng-deep .mat-mdc-form-field.mat-focused .mdc-floating-label {
   color: #ffc107 !important;
-}
-
-/* Botões no alto contraste */
-:host-context(.high-contrast) .form-actions button[type="submit"] {
-  background-color: #000 !important;
-  color: #ffc107 !important;
-  border: 2px solid #ffc107 !important;
-}
-
-:host-context(.high-contrast) .form-actions button[type="submit"]:hover:not([disabled]) {
-  background-color: #ffc107 !important;
-  color: #000 !important;
-}
-
-/* Caixas de Sucesso/Erro no alto contraste */
-:host-context(.high-contrast) .submission-success-message,
-:host-context(.high-contrast) .submission-error-message {
-  background-color: #000 !important;
-  border: 2px solid #ffc107 !important;
-}
-
-:host-context(.high-contrast) .submission-success-message h2,
-:host-context(.high-contrast) .submission-success-message p,
-:host-context(.high-contrast) .submission-error-message h2,
-:host-context(.high-contrast) .submission-error-message p {
-  color: #ffc107 !important;
-}
-
-:host-context(.high-contrast) .submission-success-message button,
-:host-context(.high-contrast) .submission-error-message button {
-  background-color: #000 !important;
-  color: #ffc107 !important;
-  border: 2px solid #ffc107 !important;
-}
-
-:host-context(.high-contrast) .submission-success-message button:hover,
-:host-context(.high-contrast) .submission-error-message button:hover {
-  background-color: #ffc107 !important;
-  color: #000 !important;
 }

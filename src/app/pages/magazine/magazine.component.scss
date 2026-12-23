@@ -4,6 +4,21 @@
   font-weight: 600;
 }
 
+.pdf-card {
+  width: 100%;
+  box-sizing: border-box;
+  align-items: stretch;
+}
+
+.pdf-viewer {
+  display: block;
+  width: 100%;
+  height: 85vh;
+  min-height: 600px;
+  border: 1px solid #d9d9d9;
+  background-color: #fff;
+}
+
 .revistas-container {
   display: flex;
   flex-wrap: wrap;
@@ -23,7 +38,6 @@
   text-align: center;
   box-shadow: 0 3px 6px 0 rgba(0, 0, 0, 0.16);
   transition: all 0.2s ease-in-out;
-  cursor: pointer; 
 
   &:hover {
     box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
@@ -34,6 +48,24 @@
     border-color: #0c326f;
     box-shadow: 0 6px 12px rgba(12, 50, 111, 0.3);
   }
+}
+
+.revista-select {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+.revista-select:focus-visible {
+  outline: 3px solid #0c326f;
+  outline-offset: 3px;
 }
 
 .revista-icon {
@@ -58,5 +90,36 @@
 
   &:hover {
     background-color: #0a285a;
+  }
+}
+
+:host-context(.high-contrast) {
+  .revista-card {
+    background-color: var(--cor-preto-contrast) !important;
+    border-color: var(--cor-branco-contrast) !important;
+
+    &.selecionada {
+      border-color: var(--cor-amarela-contrast) !important;
+    }
+  }
+
+  .revista-select {
+    border: none !important;
+  }
+
+  .br-card {
+    background-color: var(--cor-preto-contrast) !important;
+    border-color: var(--cor-branco-contrast) !important;
+  }
+
+  .br-button {
+    background-color: var(--cor-preto-contrast) !important;
+    color: var(--cor-amarela-contrast) !important;
+    border: 2px solid var(--cor-amarela-contrast) !important;
+
+    &:hover {
+      background-color: var(--cor-amarela-contrast) !important;
+      color: var(--cor-preto-contrast) !important;
+    }
   }
 }

@@ -88,11 +88,6 @@
   .mat-mdc-form-field-flex {
     background-color: #fff !important;
     border-radius: 8px;
-    border: 1.5px solid #bdbdbd;
-  }
-  .mat-mdc-form-field-flex:focus-within {
-    outline: 2px solid #1976d2;
-    outline-offset: 2px;
   }
   .mat-mdc-form-field-infix {
     padding: 12px 0;
@@ -385,6 +380,31 @@
 /* Deixar caixas de texto arredondadas */
 ::ng-deep .rounded-input .mat-mdc-form-field-flex {
   border-radius: 12px !important;
+}
+::ng-deep .rounded-input .mdc-notched-outline__leading {
+  border-radius: 12px 0 0 12px !important;
+  border-right: none !important;
+}
+::ng-deep .rounded-input .mdc-notched-outline__trailing {
+  border-radius: 0 12px 12px 0 !important;
+  border-left: none !important;
+}
+::ng-deep .rounded-input .mdc-notched-outline__leading,
+::ng-deep .rounded-input .mdc-notched-outline__notch,
+::ng-deep .rounded-input .mdc-notched-outline__trailing {
+  border-color: #bdbdbd !important;
+  border-width: 1.5px !important;
+}
+::ng-deep .rounded-input.mat-mdc-form-field-focus .mdc-notched-outline__leading,
+::ng-deep .rounded-input.mat-mdc-form-field-focus .mdc-notched-outline__notch,
+::ng-deep .rounded-input.mat-mdc-form-field-focus .mdc-notched-outline__trailing {
+  border-color: #1976d2 !important;
+  border-width: 2px !important;
+}
+::ng-deep .rounded-input.mat-form-field-invalid .mdc-notched-outline__leading,
+::ng-deep .rounded-input.mat-form-field-invalid .mdc-notched-outline__notch,
+::ng-deep .rounded-input.mat-form-field-invalid .mdc-notched-outline__trailing {
+  border-color: #d32f2f !important;
 }
 ::ng-deep .rounded-input .mat-mdc-input-element,
 ::ng-deep .rounded-input textarea.mat-mdc-input-element {

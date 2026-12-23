@@ -198,7 +198,7 @@
     padding: 20px;
 }
 .show-all-btn {
-  background-color: #0c326f !important;
+  background-color: #ffffff !important;
   color: #ffffff !important;
   padding: 10px 28px;
   border-radius: 4px;
@@ -249,5 +249,52 @@
 
   &:hover {
     background-color: #0a285a;
+  }
+}
+
+:host-context(.high-contrast) {
+  .game-icon i {
+    color: var(--cor-branco-contrast) !important;
+  }
+
+  .game-card {
+    background-color: var(--cor-preto-contrast) !important;
+    border: 1px solid var(--cor-amarela-contrast) !important;
+  }
+
+  .game-icon {
+    background-color: var(--cor-amarela-contrast) !important;
+  }
+
+  .show-all-btn {
+    background-color: var(--cor-amarela-contrast) !important;
+    color: var(--cor-preto-contrast) !important;
+  }
+
+  .magazine-title {
+    color: var(--cor-amarela-contrast) !important;
+  }
+
+  .content-container {
+    background-color: var(--cor-preto-contrast) !important;
+    border: 1px solid var(--cor-amarela-contrast) !important;
+  }
+
+  .content-list {
+    background-color: var(--cor-preto-contrast) !important;
+  }
+
+  .magazine-card {
+    background-color: var(--cor-preto-contrast) !important;
+    border: 1px solid var(--cor-amarela-contrast) !important;
+  }
+
+  .fas {
+    color: var(--cor-preto-contrast) !important;
+  }
+
+  .download-icon {
+    background-color: var(--cor-amarela-contrast) !important;
+    color: var(--cor-preto-contrast) !important;
   }
 }

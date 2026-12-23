@@ -1,0 +1,317 @@
+:root {
+  --primary-color: #0c326f;
+  --secondary-color: #f5f5f5;
+  --text-color: #333;
+  --background-color: #fff;
+  --header-background-color: #071d41;
+  --header-text-color: #fff;
+  --footer-background-color: #071d41;
+  --footer-text-color: #fff;
+}
+
+
+/* Mantém o cursor padrão no restante do site */
+body,
+body * {
+  cursor: auto !important;
+}
+
+/* Mantém o cursor de clique padrão fora das áreas arcade */
+a,
+button,
+[role='button'],
+input[type='submit'],
+input[type='button'] {
+  cursor: pointer !important;
+}
+
+/* Cursor personalizado no catálogo arcade e nas páginas internas dos jogos */
+body.arcade-games-page .games-arcade-page,
+body.arcade-games-page .games-arcade-page *,
+.arcade-scope,
+.arcade-scope * {
+  cursor: url('public/images/games/cursors/cursor.png'), auto !important;
+}
+
+/* Cursor personalizado de clique nas áreas arcade */
+body.arcade-games-page .games-arcade-page a,
+body.arcade-games-page .games-arcade-page button,
+body.arcade-games-page .games-arcade-page .game-card,
+body.arcade-games-page .games-arcade-page .game-card-link,
+.arcade-scope a,
+.arcade-scope button,
+.arcade-scope [role='button'],
+.arcade-scope .nes-btn,
+.arcade-scope .arcade-choice {
+  cursor: url('public/images/games/cursors/cursor-click.png'), pointer !important;
+}
+
+/* Estilos globais */
+* {
+  font-family: "Noto Sans", Arial, Helvetica, sans-serif;
+}
+
+/* Fonte específica para o header */
+.br-header,
+.br-header * {
+  font-family: "Raleway", Arial, Helvetica, sans-serif;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  padding-top: 30px;
+}
+
+/* Ajustes para o header fixo */
+#barra-brasil {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 40px; /* ajuste se necessário */
+  background: var(--header-background-color);
+  z-index: 20;
+}
+
+.container.perfis {
+  position: relative;
+  z-index: 1;
+  padding-top: 120px;
+}
+
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding-bottom: 20px;
+}
+
+.section {
+  margin-bottom: 40px;
+}
+
+.component-example {
+  margin-bottom: 30px;
+  border: 1px solid var(--border-color);
+  border-radius: 4px;
+  padding: 20px;
+}
+
+.component-title {
+  margin-bottom: 15px;
+  color: var(--primary-color) !important;
+}
+
+.component-description {
+  margin-bottom: 15px;
+  color: var(--text-color);
+}
+
+/* Estilos do botão do menu */
+.navbar-toggler {
+  background-color: transparent !important;
+  border: none !important;
+  padding: 8px !important;
+  transition: all 0.3s ease !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
+
+.navbar-toggler:focus {
+  box-shadow: none !important;
+  outline: none !important;
+}
+
+.navbar-toggler:hover {
+  background-color: var(--secondary-color) !important;
+  border-radius: 50% !important;
+}
+
+/* Skip Links for Keyboard Navigation */
+.skip-link {
+  position: absolute;
+  top: -40px;
+  left: 0;
+  background: var(--text-color) !important;
+  color: var(--background-color) !important;
+  padding: 8px;
+  z-index: 100;
+  transition: top 0.3s;
+}
+
+.skip-link:focus {
+  top: 0;
+}
+
+.sobre-museu,
+.news-container,
+.games-container,
+.donations-container,
+.about-container,
+.thematic-container,
+.contact-container,
+.accessibility-container {
+  padding-top:500px; /* ajuste para a altura do header fixo */
+}
+
+/* Botão Criar Notícia - Modo normal (sobrescrevendo Angular Material) */
+.btn-create-news.mat-raised-button {
+  background-color: transparent !important;
+  color: var(--primary-color) !important;
+  border: 2px solid var(--primary-color) !important;
+  border-radius: 20px !important;
+  padding: 8px 24px !important;
+  font-weight: 600 !important;
+  box-shadow: none !important;
+  transition: all 0.2s !important;
+}
+
+.btn-create-news.mat-raised-button:hover {
+  background-color: var(--primary-color) !important;
+  color: var(--background-color) !important;
+  border-color: var(--primary-color) !important;
+}
+
+/* Estilo para categoria principal acima do título */
+.news-category-main {
+  color: var(--primary-color) !important;
+  font-size: 2rem;
+  font-weight: 700;
+  text-align: left;
+  margin-bottom: 0.3em;
+  letter-spacing: 1px;
+}
+
+.news-title-main {
+  font-size: 2.6rem;
+  font-weight: 700;
+  margin-bottom: 0.7em;
+  margin-top: 0;
+  text-align: left;
+}
+
+.news-main-image-wrapper {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-bottom: 1.5em;
+}
+
+.news-main-image {
+  max-width: 80vw;
+  width: 600px;
+  max-height: 350px;
+  object-fit: cover;
+  border-radius: 16px;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+}
+
+.news-separator {
+  border: none;
+  border-top: 4px solid var(--primary-color) !important;
+  margin: 2.5em 0 2em 0;
+}
+
+
+.news-description {
+  font-size: 1.1rem;
+  color: var(--text-color);
+  margin-bottom: 2em;
+  text-align: center;
+}
+
+.news-content-title {
+  font-size: 1.5rem;
+  font-weight: 600;
+  margin: 1.5em 0 0.5em 0;
+  text-align: left;
+}
+
+.news-content-text {
+  font-size: 1.1rem;
+  color: var(--text-color);
+  margin-bottom: 1.2em;
+  text-align: left;
+}
+
+.news-content-image-wrapper {
+  display: flex;
+  justify-content: center;
+  margin: 1.5em 0;
+}
+
+.news-content-image {
+  max-width: 70vw;
+  width: 500px;
+  max-height: 350px;
+  object-fit: cover;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+}
+
+.news-title,
+.news-title:link,
+.news-title:visited,
+.news-title:active {
+  text-decoration: none !important;
+  color: inherit;
+  background: transparent !important;
+}
+
+.news-title:hover,
+.news-title:focus {
+  text-decoration: underline !important;
+  background: transparent !important;
+  outline: none !important;
+}
+
+.image-modal-backdrop {
+  position: fixed;
+  top: 0; left: 0; right: 0; bottom: 0;
+  background: rgba(0,0,0,0.85);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.image-modal-content {
+  position: relative;
+  background: transparent;
+  border-radius: 12px;
+  max-width: 90vw;
+  max-height: 90vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.image-modal-content img {
+  max-width: 80vw;
+  max-height: 80vh;
+  border-radius: 12px;
+  box-shadow: 0 2px 16px rgba(0,0,0,0.25);
+}
+.image-modal-close {
+  position: absolute;
+  top: -32px;
+  right: -32px;
+  background: var(--text-color);
+  color: var(--background-color);
+  border: none;
+  font-size: 2.5rem;
+  border-radius: 50%;
+  width: 48px;
+  height: 48px;
+  cursor: pointer;
+  z-index: 1001;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.2s;
+}
+.image-modal-close:hover {
+  background: #c62828;
+}
+
+body:not(.high-contrast) .image-modal-close {
+  color: var(--background-color) !important;
+}

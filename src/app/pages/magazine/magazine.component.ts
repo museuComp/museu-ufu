@@ -1,41 +1,41 @@
-import { Component } from '@angular/core';
-import { CommonModule } from '@angular/common'; 
+import { Component, OnInit } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { magazines } from './magazine.mock';
 
 @Component({
   selector: 'app-magazine',
-  standalone: true, 
-  imports: [CommonModule], 
+  standalone: true,
+  imports: [CommonModule],
   templateUrl: './magazine.component.html',
   styleUrl: './magazine.component.scss'
 })
-export class MagazineComponent {
-
+export class MagazineComponent implements OnInit {
   revistas = magazines;
-  
-  ngOnInit() {
-  console.log('Revistas carregadas:', this.revistas);
-}
+  revistaAtual = 0;
+  pdfSeguroUrl!: SafeResourceUrl;
+  pdfDownloadUrl = '';
+  nomeArquivoAtual = '';
 
-revistaAtual = 0;
-paginaAtual = 0;
+  constructor(private sanitizer: DomSanitizer) {}
 
-paginaAnterior() {
-  if (this.paginaAtual > 0) {
-    this.paginaAtual--;
+  ngOnInit(): void {
+    this.atualizarPdf();
   }
-}
 
-proximaPagina() {
-  if (this.paginaAtual < this.revistas[this.revistaAtual].paginas.length - 1) {
-    this.paginaAtual++;
+  selecionarRevista(index: number): void {
+    if (index < 0 || index >= this.revistas.length || index === this.revistaAtual) {
+      return;
+    }
+
+    this.revistaAtual = index;
+    this.atualizarPdf();
   }
-}
 
-selecionarRevista(index: number) {
-  this.revistaAtual = index;
-  this.paginaAtual = 0;
-}
-
-
+  private atualizarPdf(): void {
+    const revista = this.revistas[this.revistaAtual];
+    this.pdfDownloadUrl = new URL(revista.pdf, document.baseURI).toString();
+    this.nomeArquivoAtual = `${revista.titulo}.pdf`;
+    this.pdfSeguroUrl = this.sanitizer.bypassSecurityTrustResourceUrl(this.pdfDownloadUrl);
+  }
 }

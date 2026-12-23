@@ -1,6 +1,6 @@
 body footer.br-footer {
-  background-color: #002a4a !important; 
-  color: #fff !important; 
+  background-color: #002a4a !important;
+  color: #fff !important;
   padding-top: 2rem;
   padding-bottom: 2rem;
 }
@@ -12,6 +12,7 @@ body footer.br-footer {
   text-transform: uppercase;
   color: #fff;
 }
+
 footer.br-footer a:not(.br-button),
 footer.br-footer a:not(.br-button):visited {
   color: #fff !important;
@@ -58,30 +59,59 @@ footer.br-footer a:not(.br-button):hover {
 
 }
 
-.logo-ufu{
+.logo-ufu {
   height: 100px;
   width: auto;
   margin-top: 10px;
 
 }
 
-.logo-gov-br{
+.logo-gov-br {
   height: 50px;
   width: auto;
   margin-bottom: 40px;
 
 }
-.logo-acesso-footer{
+
+.logo-acesso-footer {
   height: 50px;
   width: auto;
   margin-top: 10px;
 
 }
 
-.logo-facom{
-  
+.logo-facom {
+
   margin-top: 10px;
   height: 24px;
   width: auto;
 
+}
+
+:host-context(.high-contrast) {
+  .br-footer {
+    background-color: var(--cor-preto-contrast) !important;
+    border-top: 1px solid var(--cor-branco-contrast) !important;
+  }
+
+  .br-footer :is(a, .text-yellow, .social-links a) {
+    color: var(--cor-amarela-contrast) !important;
+  }
+
+  .br-footer :is(a, .social-links a):hover {
+    color: var(--cor-amarela-escura-contrast) !important;
+    text-decoration: underline !important;
+  }
+
+  .br-footer :is(p, span, div) {
+    color: var(--cor-branco-contrast) !important;
+  }
+
+  .br-footer .logo img {
+    filter: brightness(1) invert(0) !important;
+  }
+
+  .br-list {
+    background-color: var(--cor-preto-contrast) !important;
+  }
 }

@@ -320,3 +320,22 @@
     height: 220px;
   }
 }
+
+:host-context(.high-contrast) {
+  .museum-card, .timeline-content-wrapper {
+    border-color: var(--cor-amarela-contrast) !important;
+    background-color: var(--cor-preto-contrast) !important;
+  }
+
+  h1, h2, h3 {
+    color: var(--cor-amarela-contrast) !important;
+  }
+
+  .indicator.active {
+    background: var(--cor-amarela-contrast) !important;
+  }
+  .ano-badge {
+    background-color: var(--cor-amarela-contrast) !important;
+    color: var(--cor-preto-contrast) !important;
+  }
+}

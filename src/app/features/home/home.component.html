@@ -6,10 +6,11 @@
       <p class="text-base"> {{ t('home.welcome.description') }} </p>
     </div>
 
-    <div class="carousel-container">
+
+    <div class="carousel-container" aria-label="Apresentação de slides">
       <div class="carousel-slides" [style.transform]="'translateX(-' + currentIndex() * 100 + '%)'">
         @for (slide of slides; track $index; let i = $index) {
-        <div class="slide" (click)="togglePause()">
+        <div class="slide">
           @if (slide.type === 'image') {
           <img [src]="slide.src" [alt]="slide.alt" />
           } @else if (slide.type === 'video') {
@@ -21,11 +22,6 @@
 
           @if (isPaused()) {
           <div class="pause-overlay">
-            <svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 24 24" fill="currentColor"
-              stroke="currentColor" stroke-width="1">
-              <rect x="6" y="4" width="4" height="16" rx="1"></rect>
-              <rect x="14" y="4" width="4" height="16" rx="1"></rect>
-            </svg>
           </div>
           }
 
@@ -36,6 +32,19 @@
         </div>
         }
       </div>
+      
+      <button class="botao-pausar-carrossel" (click)="togglePause(); $event.stopPropagation()"
+        aria-label="Pausar/Retomar apresentação de slides">
+        <svg *ngIf="!isPaused()" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
+          fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="6" y="4" width="4" height="16"></rect>
+          <rect x="14" y="4" width="4" height="16"></rect>
+        </svg>
+        <svg *ngIf="isPaused()" xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24"
+          fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="5 3 19 12 5 21 5 3"></polygon>
+        </svg>
+      </button>
 
       <button class="carousel-control prev" (click)="prevSlide(); $event.stopPropagation()" aria-label="Slide anterior">
         &#10094;
@@ -50,7 +59,7 @@
         }
       </div>
     </div>
-    
+
     <div class="welcome-header">
       <h1 class="text-h1"> {{t('home.museum.title')}}</h1>
     </div>
@@ -104,10 +113,10 @@
     </div>
 
     <div class="quick-links-section">
-      </div>
+    </div>
 
     <div class="banner-section">
-        <img src="public/banner/banner-principal.png" [alt]="t('home.banner')" class="banner-image">
+      <img src="public/banner/banner-principal.png" [alt]="t('home.banner')" class="banner-image">
     </div>
 
     <div class="virtual-tour-section">
@@ -115,7 +124,7 @@
         <h1 class="text-h1">{{t('home.museum.tour.title')}}</h1>
         <p class="text-base">{{t('home.museum.tour.desc')}}</p>
       </div>
-      
+
       <div class="tour-viewer-wrapper">
         <div id="panorama-home" class="tour-viewer"></div>
       </div>
@@ -135,5 +144,5 @@
       <a [routerLink]="nav.route('tour')" class="card-link">{{t('home.museum.tour.btn')}}</a>
     </div>
 
-  
-</div>
+
+  </div>
