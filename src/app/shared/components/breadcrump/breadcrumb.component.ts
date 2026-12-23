@@ -11,6 +11,7 @@ import { ActivatedRoute, NavigationEnd, Router, RouterLink } from '@angular/rout
 import BRBreadcrumb from '@govbr-ds/core/dist/components/breadcrumb/breadcrumb';
 import { NgClass } from '@angular/common';
 import { TranslocoDirective, TranslocoService } from "@jsverse/transloco";
+import { NavigationService } from '@app/services/navigation.service';
 
 /**
  * Componente BreadcrumbComponent é responsável por exibir a navegação de breadcrumb.
@@ -47,6 +48,8 @@ export class BreadcrumbComponent implements AfterViewInit, OnInit {
 	/** Instância do ActivatedRoute para acessar informações da rota */
 	route = inject(ActivatedRoute);
 	private readonly transloco = inject(TranslocoService);
+	/** Monta os links com o idioma ativo, para não perder o prefixo /:lang. */
+	readonly nav = inject(NavigationService);
 
 	constructor() {}
 

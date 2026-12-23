@@ -1,0 +1,316 @@
+/* Mesmas cores e medidas do formulário de doações, para manter a identidade visual. */
+:host {
+  --form-primary-color: #0c326f;
+  --form-hover-color: #135fd1;
+  --form-label-color: #555555;
+  --form-background-color: #ffffff;
+  --form-border-radius: 8px;
+  --form-error-color: #d32f2f;
+  display: block;
+}
+
+.suggestions-container {
+  max-width: 750px;
+  margin: 0 auto;
+  padding: 40px;
+  border: 1px solid #e9ecef;
+  border-radius: var(--form-border-radius);
+  background-color: var(--form-background-color);
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.05);
+
+  h1 {
+    margin-bottom: 16px;
+    color: var(--form-primary-color);
+    font-size: 2.2rem;
+    font-weight: 700;
+    text-align: center;
+  }
+}
+
+.form-description {
+  margin-bottom: 32px;
+  color: var(--form-label-color);
+  font-size: 1.1rem;
+  line-height: 1.6;
+  text-align: center;
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+mat-form-field {
+  width: 100%;
+}
+
+/* Área do anexo: botão de seleção, pré-visualização e mensagens de ajuda e erro. */
+.image-field {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.image-label {
+  color: var(--form-label-color);
+  font-weight: 600;
+}
+
+.image-preview {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+
+  img {
+    max-width: 200px;
+    max-height: 150px;
+    border: 1px solid #e9ecef;
+    border-radius: var(--form-border-radius);
+    object-fit: contain;
+  }
+}
+
+.image-info {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+}
+
+.image-name {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.image-hint,
+.image-error {
+  margin: 0;
+  font-size: 0.875rem;
+}
+
+.image-hint {
+  color: var(--form-label-color);
+}
+
+.image-error {
+  color: var(--form-error-color);
+}
+
+button i {
+  margin-right: 6px;
+}
+
+.form-actions {
+  display: flex;
+  justify-content: center;
+  margin-top: 16px;
+}
+
+/* Botão de envio no mesmo estilo do formulário de doações. */
+.form-actions button[type="submit"] {
+  width: 100%;
+  max-width: 400px;
+  padding: 24px 40px !important;
+  border-radius: var(--form-border-radius) !important;
+  background-color: var(--form-primary-color) !important;
+  color: #ffffff !important;
+  font-size: 1.1rem !important;
+  font-weight: 600 !important;
+  letter-spacing: 0.5px;
+  transition: all 0.2s ease-in-out !important;
+
+  &:hover:not([disabled]) {
+    background-color: var(--form-hover-color) !important;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px rgba(12, 50, 111, 0.2);
+  }
+
+  &:disabled {
+    background-color: #cccccc !important;
+    color: #666666 !important;
+  }
+}
+
+/* Destaca o campo em foco com o azul do portal, apenas dentro deste componente. */
+:host ::ng-deep .mat-mdc-form-field.mat-focused {
+  .mdc-notched-outline__leading,
+  .mdc-notched-outline__notch,
+  .mdc-notched-outline__trailing {
+    border-width: 2px !important;
+    border-color: var(--form-primary-color) !important;
+  }
+
+  .mdc-floating-label,
+  .mat-mdc-select-arrow {
+    color: var(--form-primary-color) !important;
+  }
+}
+
+/* Campo com erro em vermelho; vem depois do foco para continuar vermelho enquanto é corrigido. */
+:host ::ng-deep .mat-mdc-form-field.mat-form-field-invalid {
+  .mdc-notched-outline__leading,
+  .mdc-notched-outline__notch,
+  .mdc-notched-outline__trailing {
+    border-width: 2px !important;
+    border-color: var(--form-error-color) !important;
+  }
+
+  .mdc-floating-label {
+    color: var(--form-error-color) !important;
+  }
+}
+
+:host ::ng-deep .mat-mdc-form-field-error {
+  color: var(--form-error-color);
+}
+
+:host ::ng-deep .mat-mdc-form-field .mdc-text-field__input {
+  padding-left: 10px !important;
+}
+
+/* Seta do campo de página, indicando que ele abre uma lista de opções. */
+.page-caret {
+  padding: 0 12px;
+  color: var(--form-label-color);
+  pointer-events: none;
+}
+
+/* A lista de páginas é estilizada em styles.css, pois abre fora do componente. */
+
+/* Mensagens de sucesso e de falha do envio. */
+.submission-message {
+  padding: 16px;
+  border-radius: var(--form-border-radius);
+  text-align: center;
+
+  &.success {
+    margin-top: 30px;
+    padding: 30px;
+    border: 1px solid #e9ecef;
+    border-left: 6px solid #22c55e;
+    background-color: #f0fdf4;
+
+    h2 {
+      margin-top: 0;
+      color: #166534;
+      font-size: 1.8rem;
+    }
+
+    p {
+      color: #15803d;
+      font-size: 1.1rem;
+    }
+
+    button {
+      margin-top: 20px;
+      border-radius: var(--form-border-radius);
+      font-weight: 600;
+    }
+  }
+
+  &.error {
+    margin: 0;
+    border: 1px solid #f5c6cb;
+    background-color: #fdecea;
+    color: #b71c1c;
+  }
+}
+
+/* Cores do modo de alto contraste, seguindo o formulário de doações. */
+:host-context(.high-contrast) {
+  /* O vermelho claro mantém os erros legíveis sobre o fundo preto. */
+  --form-error-color: #ff8a80;
+
+  .submission-message.success {
+    border: 2px solid #ffc107;
+    background-color: #000000;
+
+    h2, p {
+      color: #ffc107;
+    }
+  }
+
+  .suggestions-container {
+    border: 2px solid #ffc107;
+    background-color: #000000;
+    box-shadow: none;
+
+    h1 {
+      color: #ffc107;
+    }
+  }
+
+  .form-description,
+  .page-caret,
+  .image-label,
+  .image-hint {
+    color: #ffffff;
+  }
+
+  .form-actions button[type="submit"] {
+    border: 2px solid #ffc107 !important;
+    background-color: #000000 !important;
+    color: #ffc107 !important;
+  }
+}
+
+:host-context(.high-contrast) ::ng-deep .mat-mdc-form-field {
+  .mdc-notched-outline__leading,
+  .mdc-notched-outline__notch,
+  .mdc-notched-outline__trailing {
+    border-color: #ffc107 !important;
+  }
+
+  .mdc-floating-label,
+  .mdc-text-field__input,
+  .mat-mdc-select-value {
+    color: #ffffff !important;
+  }
+
+  /* Sem esta regra, o contorno amarelo acima cobriria o vermelho do erro. */
+  &.mat-form-field-invalid {
+    .mdc-notched-outline__leading,
+    .mdc-notched-outline__notch,
+    .mdc-notched-outline__trailing {
+      border-color: var(--form-error-color) !important;
+    }
+
+    .mdc-floating-label {
+      color: var(--form-error-color) !important;
+    }
+  }
+
+  /* Uma regra global deixa o placeholder sempre visível; aqui ele só aparece com o campo em foco. */
+  &:not(.mat-focused) .mdc-text-field__input::placeholder {
+    color: transparent !important;
+  }
+}
+
+/* Reduz os espaçamentos em telas pequenas. */
+@media (max-width: 767.98px) {
+  .submission-message.success {
+    padding: 24px 12px;
+
+    button {
+      height: auto;
+      min-height: 40px;
+      white-space: normal;
+    }
+  }
+
+  .suggestions-container {
+    padding: 24px 16px;
+
+    h1 {
+      font-size: 1.8rem;
+    }
+  }
+
+  .form-actions button {
+    width: 100%;
+  }
+}

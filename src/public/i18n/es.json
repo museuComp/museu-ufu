@@ -32,7 +32,8 @@
 
         "detail": "Detalle",
         "create": "Crear",
-        "edit": "Editar"
+        "edit": "Editar",
+        "suggestions": "Sugerencias"
     },
 
     "header": {
@@ -65,5 +66,44 @@
             "youtube": "Visite nuestro YouTube"
         },
         "info": "Acceso a la información"
+    },
+
+    "suggestions": {
+        "title": "Sugerencias de mejora",
+        "description": "¿Encontraste algo que se puede mejorar en el sitio? ¡Cuéntanos! Elige la página sobre la que quieres hablar y describe tu sugerencia o duda.",
+        "name": "Nombre",
+        "namePlaceholder": "Luke Skywalker",
+        "email": "Correo electrónico",
+        "emailPlaceholder": "luke@exemplo.com",
+        "phone": "Teléfono",
+        "phonePlaceholder": "(34)94002-8922",
+        "page": "Página",
+        "generalPage": "General / Otra",
+        "message": "Sugerencia",
+        "messagePlaceholder": "Describe qué se podría mejorar, qué no funcionó o cuál es tu duda.",
+        "image": "Imagen (opcional)",
+        "imageHint": "PNG, JPG o WEBP de hasta {{ size }} MB. Una captura de pantalla ayuda a entender la sugerencia.",
+        "imageSelect": "Elegir imagen",
+        "imageRemove": "Quitar imagen",
+        "continueWithoutImage": "Continuar sin imagen",
+        "uploadError": "No se pudo subir la imagen. Inténtalo de nuevo o envía la sugerencia sin ella.",
+        "sendWithoutImage": "Enviar sin imagen",
+        "imagePreviewAlt": "Vista previa de la imagen adjunta",
+        "invalidEmail": "Formato de correo electrónico no válido.",
+        "invalidPhone": "Formato de teléfono no válido.",
+        "invalidPage": "Elige una página de la lista.",
+        "minLength": "Usa al menos {{ min }} caracteres.",
+        "maxLength": "Usa como máximo {{ max }} caracteres.",
+        "imageType": "Formato de imagen no compatible.",
+        "imageSize": "La imagen debe tener como máximo {{ size }} MB.",
+        "invalidForm": "Por favor, completa todos los campos obligatorios.",
+        "submit": "Enviar sugerencia",
+        "submitting": "Enviando...",
+        "successTitle": "¡Gracias!",
+        "previewText": "Prueba finalizada en localhost. No se envió ningún dato.",
+        "successText": "Tu sugerencia se envió correctamente. Ayudará a mejorar el Museo Virtual.",
+        "errorText": "No fue posible enviar tu sugerencia ahora. Inténtalo de nuevo más tarde.",
+        "newSuggestion": "Enviar otra sugerencia",
+        "buttonLabel": "Sugerir una mejora para esta página"
     }
 }

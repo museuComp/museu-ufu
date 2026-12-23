@@ -1,4 +1,6 @@
+import { inject } from '@angular/core';
 import { Routes } from '@angular/router';
+import { SUGGESTIONS_CONFIG } from '@shared/suggestions.config';
 import { authGuard } from './core/auth/services/auth.service';
 
 const childrenRoutes: Routes = [
@@ -157,6 +159,14 @@ const childrenRoutes: Routes = [
     title: 'donations',
     data: { breadCrumb: 'donations' },
     loadComponent: () => import('./pages/donations/donations.component').then((m) => m.DonationsComponent)
+  },
+
+  // Formulário de sugestões; a página relacionada pode chegar pelo parâmetro page da URL.
+  { path: 'suggestions',
+    canMatch: [() => inject(SUGGESTIONS_CONFIG).visible],
+    title: 'suggestions',
+    data: { breadCrumb: 'suggestions' },
+    loadComponent: () => import('./pages/suggestions/suggestions.component').then((m) => m.SuggestionsComponent)
   },
 
   { path: 'accessibility',

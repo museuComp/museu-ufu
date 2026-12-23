@@ -49,6 +49,11 @@ export const LIST_MENU_STUDENT: IMenu[] = [
 		external: true,
 	},
 	{
+		label: 'breadcrumb.suggestions',
+		url: 'suggestions',
+		icon: 'fas fa-lightbulb'
+	},
+	{
 		label: 'breadcrumb.about',
 		url: 'about',
 		icon: 'fas fa-info-circle'
@@ -101,6 +106,11 @@ export const LIST_MENU_PUBLIC: IMenu[] = [
 		url: 'https://tainacan.facom.ufu.br',
 		icon: 'fas fa-university ',
 		external: true,
+	},
+	{
+		label: 'breadcrumb.suggestions',
+		url: 'suggestions',
+		icon: 'fas fa-lightbulb'
 	},
 	{
 		label: 'breadcrumb.about',
