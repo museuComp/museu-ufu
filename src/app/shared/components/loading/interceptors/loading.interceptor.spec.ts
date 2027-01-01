@@ -1,4 +1,4 @@
-import { createHttpFactory, SpectatorHttp } from '@ngneat/spectator/jest';
+import { createHttpFactory, SpectatorHttp } from '@ngneat/spectator';
 import { KEY_NO_LOADING, loadingInterceptor } from './loading.interceptor';
 import { LoadingService } from '../services/loading.service';
 import { HttpClient, HttpParams, provideHttpClient, withInterceptors } from '@angular/common/http';

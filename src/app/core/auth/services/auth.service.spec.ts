@@ -1,4 +1,4 @@
-import { createServiceFactory, SpectatorService } from '@ngneat/spectator/jest';
+import { createServiceFactory, SpectatorService } from '@ngneat/spectator';
 import { authGuard, authGuardStudent, AuthService } from './auth.service';
 import { LocalStorageService } from '@shared/services/storage';
 import { ActivatedRouteSnapshot, Router, RouterStateSnapshot } from '@angular/router';

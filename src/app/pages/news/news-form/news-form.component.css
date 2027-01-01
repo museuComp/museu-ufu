@@ -1,3 +1,42 @@
+/* Estrutura responsiva do formulário e da pré-visualização. */
+.news-form-layout {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 24px;
+}
+
+.news-form-layout > .news-form-container,
+.news-form-layout > .news-preview-container {
+  flex: 1 1 400px;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.news-preview-container {
+  position: sticky;
+  top: 20px;
+  background: #ffffff;
+  padding: 20px;
+  border-radius: 8px;
+  border: 1px solid #e0e0e0;
+  max-height: calc(100vh - 40px);
+  overflow-y: auto;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+}
+
+.preview-card-mock {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.preview-image-source,
+.preview-image-source a {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
 .news-form-container {
   padding: 20px;
   max-width: 800px;
@@ -112,11 +151,69 @@
 
 .image-upload {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 15px;
+  min-width: 0;
+}
+
+.image-upload > button {
+  min-width: 0;
+  max-width: 100%;
+  height: auto;
+  min-height: 36px;
+  white-space: normal;
+}
+
+/* Os blocos internos têm campos e mensagens adicionais.
+   Cada elemento ocupa sua própria linha, sem disputar largura. */
+.content-image-upload {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  gap: 8px;
+}
+
+.content-image-upload > button {
+  justify-self: start;
+}
+
+.content-image-upload > .section-description,
+.content-image-upload > .form-error {
+  min-width: 0;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.image-source-container {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 8px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.image-source-container > div,
+.image-source-container .full-width {
+  min-width: 0;
+  max-width: 100%;
+}
+
+:host ::ng-deep .image-source-container .mat-mdc-form-field-infix {
+  min-width: 0;
+}
+
+:host ::ng-deep .image-source-container .mat-mdc-input-element {
+  box-sizing: border-box;
+  max-width: 100%;
 }
 
 .file-name {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+  overflow-wrap: anywhere;
   color: #444;
   font-size: 0.95em;
   background-color: #fff;
@@ -199,6 +296,7 @@
 
 .form-actions {
   display: flex;
+  flex-wrap: wrap;
   justify-content: flex-end;
   gap: 12px;
   margin-top: 30px;
@@ -262,11 +360,13 @@
   border-radius: 8px;
   cursor: pointer;
   color: #222;
-  white-space: nowrap;
+  white-space: normal;
+  max-width: 100%;
 }
 
 .form-label-row {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 12px;
   margin-bottom: 2px;
@@ -313,4 +413,49 @@
   padding: 8px 12px;
   border-radius: 6px;
   border: 1px solid #ffc107 !important;
+}
+
+/* Em telas estreitas ou com zoom elevado, a leitura passa a ser vertical. */
+@media (max-width: 900px) {
+  .news-form-layout {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .news-form-layout > .news-form-container,
+  .news-form-layout > .news-preview-container {
+    flex: 0 1 auto;
+    width: 100%;
+    max-width: 800px;
+    margin: 0 auto;
+  }
+
+  .news-preview-container {
+    position: static;
+    max-height: none;
+    overflow-y: visible;
+  }
+}
+
+@media (max-width: 480px) {
+  .news-form-container,
+  .news-preview-container {
+    padding: 12px;
+  }
+
+  .form-section {
+    padding: 14px;
+  }
+
+  .content-list {
+    padding: 8px;
+  }
+
+  .content-item {
+    padding: 12px;
+  }
+
+  .form-actions {
+    justify-content: flex-start;
+  }
 }

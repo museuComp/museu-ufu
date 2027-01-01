@@ -1,4 +1,4 @@
-import { createComponentFactory, mockProvider, Spectator } from '@ngneat/spectator/jest';
+import { createComponentFactory, mockProvider, Spectator } from '@ngneat/spectator';
 import { MenuComponent } from './menu.component';
 import { AuthService } from '@app/core/auth/services/auth.service';
 import { LayoutModule } from '@angular/cdk/layout';
