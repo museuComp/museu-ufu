@@ -27,7 +27,8 @@
 			</button>
 		</div>
 		<div class="col-lg-auto mt-1 mt-lg-0">
-			<button [routerLink]="['/home']" br-button>
+			<!-- Usa o idioma ativo: /home sozinho seria lido como idioma e quebraria as traduções. -->
+			<button [routerLink]="nav.route('home')" br-button>
 				<i class="fas fa-home" aria-hidden="true"></i>Ir para Página Principal
 			</button>
 		</div>

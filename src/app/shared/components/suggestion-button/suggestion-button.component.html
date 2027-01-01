@@ -1,0 +1,9 @@
+<!-- Botão fixo no canto da tela; o rótulo traduzido é lido pelos leitores de tela. -->
+@if (isVisible()) {
+  <ng-container *transloco="let t">
+    <button type="button" class="suggestion-button" (click)="openSuggestions()"
+      [attr.aria-label]="t('suggestions.buttonLabel')" [title]="t('suggestions.buttonLabel')">
+      <i class="fas fa-lightbulb" aria-hidden="true"></i>
+    </button>
+  </ng-container>
+}
